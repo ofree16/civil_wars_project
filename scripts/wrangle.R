@@ -144,4 +144,7 @@ archigos_relevant <- archigos |> #process archigos into the extra traits we want
   ) |> select(!idacr) |>  distinct() |> 
   
   group_by(leadid)
-  
+
+#identify which of the multiple this year is in the colgan data set
+
+#handle family relations
