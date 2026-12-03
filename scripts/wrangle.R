@@ -6,6 +6,7 @@ archigos <- read_tsv("data/raw/archigos/archigos_rough")
 cow <- read.csv("data/raw/COW/INTRA-STATE WARS v5.1 CSV.csv")
 cow_states <- read.csv("data/raw/COW/INTRA-STATE_State_participants v5.1 CSV.csv")
 
+#chiang kai-shek getting exiled has caused me so much suffering
 
 ### COLGAN
 
@@ -75,7 +76,7 @@ colgan_relevant <- colgan |> #process colgan's data into a list of everyone who 
                                                                #furthermore, since only eight figures were filtered out this way, and five of them would be filtered
                                                                #later anyway (museveni is still alive, gaddafi, barre, al-bashir, and mugabe lost power politically)
       
-      "Khamenei",  "Iran",  "IRN", "IRN-1989", 1989,           1989,        0, #fix the iran succession from earlier
+      "Khamenei",  "Iran",      "IRN", "IRN-1989", 1989,1989,0, #fix the iran succession from earlier
       
     )                                                         
   ) |>                                                        
@@ -110,11 +111,37 @@ colgan_relevant <- colgan |> #process colgan's data into a list of everyone who 
 ### ARCHIGOS
 archigos_relevant <- archigos |> #process archigos into the extra traits we want from the selected colgan leaders
   select(
-    #for later coding purposes
-    leader, obsid, 
+    #for coding purposes
+    leader, obsid, idacr,
     #for analysis,
     entry, exit, exitcode,
     #numericals
     num.entry, num.exit, num.exitcode, num.posttenurefate, leadid,
     #extra info
-    posttenurefate, prevtimesinoffice, gender, fties)
+    posttenurefate, prevtimesinoffice, gender, fties) |> 
+  #basic coding
+  mutate(
+    obsid = case_when(
+      idacr == "YEM" ~ str_replace(obsid, "YEM", "YAR"), #apply yemen fix on this side
+      .default = str_sub(obsid, 1, 8), #handle multiple leaders per year
+      ) 
+  ) |> 
+  #entire code block just to exile chiang bc im not very good at r
+  mutate(
+    is_cks = (leader == "Chiang Kai-shek"),
+    obsid = if_else(is_cks, "TAW-1928", obsid),
+    entry = if_else(is_cks, "Irregular", entry),
+    exit = if_else(is_cks, "Natural Death", exit),
+    exitcode = if_else(is_cks, "Regular", exitcode),
+    num.entry = if_else(is_cks, 1, num.entry),
+    num.exit = if_else(is_cks, 0, num.exit),
+    num.exitcode = if_else(is_cks, 0, num.exitcode),
+    posttenurefate = if_else(is_cks, "Missing: Natural Death within Six Months of Losing Office", posttenurefate),
+    num.posttenurefate = if_else(is_cks, -777, num.posttenurefate),
+    leadid = if_else(is_cks, "8244e7c8-1e42-11e4-b4cd-db5882bf8def", leadid),
+    prevtimesinoffice = if_else(is_cks, 0, prevtimesinoffice),
+    fties = if_else(is_cks, "Father of Chiang Ching-Kuo%82451898-1e42-11e4-b4cd-db5882bf8def", fties)
+  ) |> select(!idacr) |>  distinct() |> 
+  
+  group_by(leadid)
+  
