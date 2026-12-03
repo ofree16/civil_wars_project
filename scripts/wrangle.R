@@ -6,6 +6,9 @@ archigos <- read_tsv("data/raw/archigos/archigos_rough")
 cow <- read.csv("data/raw/COW/INTRA-STATE WARS v5.1 CSV.csv")
 cow_states <- read.csv("data/raw/COW/INTRA-STATE_State_participants v5.1 CSV.csv")
 
+
+### COLGAN
+
 colgan_relevant <- colgan |> #process colgan's data into a list of everyone who was revolutionary or succeeded a revolutionary
   
   #initial processing
@@ -103,3 +106,15 @@ colgan_relevant <- colgan |> #process colgan's data into a list of everyone who 
       &  (!is.na(as_successor) | lead(as_successor) == as_revolutionary) #if rev, must have known successor
       ) |>
   select(leader, ccname, obsid, as_revolutionary, as_successor, transfer_year, code, revolutionaryleader)
+
+### ARCHIGOS
+archigos_relevant <- archigos |> #process archigos into the extra traits we want from the selected colgan leaders
+  select(
+    #for later coding purposes
+    leader, obsid, 
+    #for analysis,
+    entry, exit, exitcode,
+    #numericals
+    num.entry, num.exit, num.exitcode, num.posttenurefate, leadid,
+    #extra info
+    posttenurefate, prevtimesinoffice, gender, fties)
