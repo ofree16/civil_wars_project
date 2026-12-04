@@ -62,7 +62,7 @@ colgan_relevant <- colgan |> #process colgan's data into a list of everyone who 
     ),
 
     #country-year codes
-    obsid = str_c(code, "-", first_year) #no idea what obsid stands for but this matches archigos
+    obsid = str_c(code, "-", first_year) #this is the identifier for an indiviudal leader term and is the basis of comparison
   ) |> 
   
 
@@ -126,6 +126,10 @@ archigos_relevant <- archigos |> #process archigos into the extra traits we want
       .default = str_sub(obsid, 1, 8), #handle multiple leaders per year
       ) 
   ) |> 
+  
+  #pakistan changes
+  mutate(leader = if_else(leader == "Benazir Bhutto", "Bhutto Benazir", leader)) |> 
+  
   #entire code block just to exile chiang bc im not very good at r
   mutate(
     is_cks = (leader == "Chiang Kai-shek"),
@@ -143,8 +147,15 @@ archigos_relevant <- archigos |> #process archigos into the extra traits we want
     fties = if_else(is_cks, "Father of Chiang Ching-Kuo%82451898-1e42-11e4-b4cd-db5882bf8def", fties)
   ) |> select(!idacr) |>  distinct() |> 
   
-  group_by(leadid)
 
-#identify which of the multiple this year is in the colgan data set
+#identify which of the multiple this year is in the colgan data set and drop the rest
+  left_join(colgan_relevant |> select(obsid, colgan_leader = leader), by = "obsid") |>
+  mutate(name_match = leader == colgan_leader) |>
+  group_by(obsid) |>
+  mutate(no_name_match = n() > 1 & !any(name_match) & !is.na(colgan_leader)) |>
+  filter(is.na(colgan_leader) | n() == 1 | name_match | no_name_match) |>
+  ungroup() |> 
+  select(-is_cks, -name_match, -no_name_match)
+
 
 #handle family relations
