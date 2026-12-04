@@ -18,7 +18,7 @@ colgan_relevant <- colgan |> #process colgan's data into a list of everyone who 
   select(leader, revolutionaryleader, irregulartransition, radicalideology, foreigninstall, foundingleader, startdate, ccname, code, stabb, ccode) |>
   distinct() |> 
   mutate(    
-    code = coalesce(na_if(code, ""), stabb), #for some reason some codes are missing. stabb works as a backup, but has problems with the ussr so isnt the main thing i used
+    code = coalesce(na_if(stabb, ""), na_if(code, "")), #for some reason some codes are missing. stabb works as a backup, but has problems with the ussr so isnt the main thing i used
     first_year = year(dmy(startdate)), #apparently "start_year" in the original dataset is when the state was founded, so this is the year from startdate)
   ) |> 
   
@@ -32,7 +32,9 @@ colgan_relevant <- colgan |> #process colgan's data into a list of everyone who 
     revolutionaryleader = if_else(is_cks, 1, revolutionaryleader), #repeat to make him still originally a kmt revolutionary after fleeing to taiwan
     first_year = if_else(is_cks, 1928, first_year), #repeat for start of reign
     code   = if_else(code == "TAI", "TAW", code), #fix an inconsistency to match archigos
-    ccname = if_else(ccname == "Taiwan" | is_cks, "Republic of China", ccname), #change taiwan to RoC to clarify the new coding change
+    ccname = replace_when(ccname,
+                          ccname == "Taiwan" | is_cks ~ "Republic of China", #implement a two china policy
+                          ccname == "China" ~ "People's Republic of China"),
   ) |> 
   
   #yemen coding changes
@@ -52,6 +54,24 @@ colgan_relevant <- colgan |> #process colgan's data into a list of everyone who 
   
   #yugoslavia changes
   mutate(revolutionaryleader = if_else(str_detect(leader, "Tito"), 1, revolutionaryleader)) |>  #colgan disqualifies tito as a soviet imposition, but i credit his partisan movement as putting him in power
+  
+  #benin changes
+  mutate(
+    leader = case_when(
+      leader == "Soglo, C" ~ "Soglo, N",     #bro switched christopher and nicephore. but archigos left off their family ties so no one is perfect ig
+      leader == "Soglo" ~ "Soglo, C",
+      .default = leader
+    )
+  ) |> 
+  
+  #ethiopia changes
+  mutate(ccode = if_else(ccode == 529, 530, ccode)) |> #i have no idea why colgans data had it as 529 for a decade
+  
+  #bangladesh changes
+  mutate(first_year = (if_else(leader == "Ziaur Rahman", 1975, first_year))) |> 
+  
+  #russia/ussr changes
+  mutate(code = if_else(code == "USR", "RUS", code)) |> 
   
   #determine revolutionary status
   mutate(
@@ -83,13 +103,12 @@ colgan_relevant <- colgan |> #process colgan's data into a list of everyone who 
     )                                                         
   ) |>                                                        
  
-  filter(lag(leader) != leader) |> #remove duplicate leader columns -- this causes problems later otherwise 
-  
   #code successors
   group_by(code) |>
+  arrange(first_year) |> 
   mutate(
     as_successor = case_when( #this is in two vars instead of one bc someone might be both a revolutionary and the successor to one
-      lag(revolutionaryleader) != 0 ~ lag(obsid),
+      lag(revolutionaryleader) != 0 & !is_cks ~ lag(obsid), #his ghost haunts me even now
       .default = NA
     ),
     as_revolutionary = case_when(
@@ -107,8 +126,14 @@ colgan_relevant <- colgan |> #process colgan's data into a list of everyone who 
   arrange(obsid) |> 
   filter((!is.na(as_successor) | !is.na(as_revolutionary)) #must be a successor or a revolutionary
       &  (!is.na(as_successor) | lead(as_successor) == as_revolutionary) #if rev, must have known successor
+      & (as_successor != as_revolutionary | is.na(as_successor) | is.na(as_revolutionary)) #remove rare duplicate cases
       ) |>
-  select(leader, ccname, obsid, as_revolutionary, as_successor, transfer_year, code, revolutionaryleader)
+  select(leader, ccname, obsid, as_revolutionary, as_successor, transfer_year, code, revolutionaryleader, ccode)
+
+
+
+
+
 
 ### ARCHIGOS
 archigos_relevant <- archigos |> #process archigos into the extra traits we want from the selected colgan leaders
@@ -123,14 +148,17 @@ archigos_relevant <- archigos |> #process archigos into the extra traits we want
     posttenurefate, prevtimesinoffice, gender, fties) |> 
   #basic coding
   mutate(
-    obsid = case_when(
-      idacr == "YEM" ~ str_replace(obsid, "YEM", "YAR"), #apply yemen fix on this side
-      .default = str_sub(obsid, 1, 8), #handle multiple leaders per year
-      ) 
+    obsid = str_sub(obsid, 1, 8) #handle multiple leaders per year
   ) |> 
   
-  #pakistan changes
-  mutate(leader = if_else(leader == "Benazir Bhutto", "Bhutto Benazir", leader)) |> 
+  #name detail changes
+  mutate(leader = case_when(leader == "Benazir Bhutto" ~ "Bhutto Benazir",
+                            leader == "Soglo" ~ "Soglo, C",
+                            #leader ==
+                            .default = leader),
+         #a yemen code change
+         obsid = if_else(idacr == "YEM", str_replace(obsid, "YEM", "YAR"), obsid), #apply yemen fix on this side
+         ) |> 
   
   #entire code block just to exile chiang bc im not very good at r
   mutate(
@@ -161,4 +189,8 @@ archigos_relevant <- archigos |> #process archigos into the extra traits we want
 
 #handle family relations
   convert_ties() |> 
-  select(!leadid)   #no longer needed after this step
+  select(!leadid) |>      #no longer needed after this step
+  distinct()
+# |>filter(!is.na(colgan_leader))
+
+### COW civil wars
