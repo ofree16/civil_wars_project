@@ -1,6 +1,8 @@
 library(tidyverse)
 library(haven)
 
+source("scripts/helpers.R")
+
 colgan <- read_dta("data/raw/colgan_revolutions/Measuring Revolution.COLGAN.2012Nov.dta")
 archigos <- read_tsv("data/raw/archigos/archigos_rough")
 cow <- read.csv("data/raw/COW/INTRA-STATE WARS v5.1 CSV.csv")
@@ -149,13 +151,14 @@ archigos_relevant <- archigos |> #process archigos into the extra traits we want
   
 
 #identify which of the multiple this year is in the colgan data set and drop the rest
-  left_join(colgan_relevant |> select(obsid, colgan_leader = leader), by = "obsid") |>
+  left_join(colgan_relevant |> select(obsid, colgan_leader = leader), by = "obsid", relationship = "many-to-many") |>
   mutate(name_match = leader == colgan_leader) |>
   group_by(obsid) |>
   mutate(no_name_match = n() > 1 & !any(name_match) & !is.na(colgan_leader)) |>
   filter(is.na(colgan_leader) | n() == 1 | name_match | no_name_match) |>
   ungroup() |> 
-  select(-is_cks, -name_match, -no_name_match)
-
+  select(-is_cks, -name_match, -no_name_match) |> 
 
 #handle family relations
+  convert_ties() |> 
+  select(!leadid)   #no longer needed after this step
