@@ -3,16 +3,16 @@ library(haven)
 
 source("scripts/helpers.R")
 
-colgan <- read_dta("data/raw/colgan_revolutions/Measuring Revolution.COLGAN.2012Nov.dta")
-archigos <- read_tsv("data/raw/archigos/archigos_rough")
-cow <- read.csv("data/raw/COW/INTRA-STATE WARS v5.1 CSV.csv")
-cow_states <- read.csv("data/raw/COW/INTRA-STATE_State_participants v5.1 CSV.csv")
+colgan_raw <- read_dta("data/raw/colgan_revolutions/Measuring Revolution.COLGAN.2012Nov.dta")
+archigos_raw <- read_tsv("data/raw/archigos/archigos_rough")
+cow_raw <- read.csv("data/raw/COW/INTRA-STATE WARS v5.1 CSV.csv")
+state_system_raw <- read.csv("data/raw/COW/States2024/statelist2024.csv")
 
 #chiang kai-shek getting exiled has caused me so much suffering
 
 ### COLGAN
 
-colgan_relevant <- colgan |> #process colgan's data into a list of everyone who was revolutionary or succeeded a revolutionary
+colgan <- colgan_raw |> #process colgan's data into a list of everyone who was revolutionary or succeeded a revolutionary
   
   #initial processing
   select(leader, revolutionaryleader, irregulartransition, radicalideology, foreigninstall, foundingleader, startdate, ccname, code, stabb, ccode) |>
@@ -136,7 +136,7 @@ colgan_relevant <- colgan |> #process colgan's data into a list of everyone who 
 
 
 ### ARCHIGOS
-archigos_relevant <- archigos |> #process archigos into the extra traits we want from the selected colgan leaders
+archigos <- archigos_raw |> #process archigos into the extra traits we want from the selected colgan leaders
   select(
     #for coding purposes
     leader, obsid, idacr,
@@ -179,7 +179,7 @@ archigos_relevant <- archigos |> #process archigos into the extra traits we want
   
 
 #identify which of the multiple this year is in the colgan data set and drop the rest
-  left_join(colgan_relevant |> select(obsid, colgan_leader = leader), by = "obsid", relationship = "many-to-many") |>
+  left_join(colgan |> select(obsid, colgan_leader = leader), by = "obsid", relationship = "many-to-many") |>
   mutate(name_match = leader == colgan_leader) |>
   group_by(obsid) |>
   mutate(no_name_match = n() > 1 & !any(name_match) & !is.na(colgan_leader)) |>
@@ -193,4 +193,11 @@ archigos_relevant <- archigos |> #process archigos into the extra traits we want
   distinct()
 # |>filter(!is.na(colgan_leader))
 
-### COW civil wars
+### state system
+state_system <- state_system_raw
+
+
+
+
+###COW civil wars
+COW_wars <- cow_raw
