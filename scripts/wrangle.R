@@ -194,7 +194,10 @@ archigos <- archigos_raw |> #process archigos into the extra traits we want from
 # |>filter(!is.na(colgan_leader))
 
 ### state system
-state_system <- state_system_raw
+state_system <- state_system_raw |> 
+  filter(endyear >= 1942) |>  #drop any state instance ending before WWII
+  select(statenme, ccode, stateabb, styear) |>  #drop other date data (and version)
+  group_by(ccode)
 
 
 
