@@ -22,3 +22,12 @@ convert_ties <- function(data){
     select(-fties) |>
     left_join(ties_vec, by = "obsid")
 }
+
+#conversions
+tostabb <- function(code) {
+  state_system$stabb[match(code, state_system$ccode)]
+}
+
+toccode <- function(abb) {
+  state_system$ccode[match(abb, state_system$stabb)]
+}
