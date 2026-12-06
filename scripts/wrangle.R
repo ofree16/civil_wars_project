@@ -64,6 +64,15 @@ colgan <- colgan_raw |> #process colgan's data into a list of everyone who was r
     )
   ) |> 
   
+  #fiji changes
+  mutate(code = if_else(code == "FJI", "FIJ", code)) |> 
+  
+  #romania changes
+  mutate(code = if_else(code == "RUM", "ROM", code)) |> 
+  
+  #pakistan changes
+  mutate(ccode = if_else(ccode == 769, 770, ccode)) |> 
+  
   #ethiopia changes
   mutate(ccode = if_else(ccode == 529, 530, ccode)) |> #i have no idea why colgans data had it as 529 for a decade
   
@@ -191,16 +200,19 @@ archigos <- archigos_raw |> #process archigos into the extra traits we want from
   convert_ties() |> 
   select(!leadid) |>      #no longer needed after this step
   distinct()
-# |>filter(!is.na(colgan_leader))
 
 ### state system
 state_system <- state_system_raw |> 
   filter(endyear >= 1942) |>  #drop any state instance ending before WWII
-  select(statenme, ccode, stateabb, styear) |>  #drop other date data (and version)
-  group_by(ccode)
+  select(statenme, ccode, stateabb, styear) |>
+  group_by(ccode) |> 
+  arrange(styear) |> 
+  slice_head() |> #drop duplicate states
+  ungroup()
 
-
-
+message(setdiff(unique(colgan$ccode), state_system$ccode))    #test for missing country num codes
+message(setdiff(unique(colgan$code), state_system$stateabb))  #test for missing country letter codes
 
 ###COW civil wars
-COW_wars <- cow_raw
+COW <- cow_raw |> 
+  select(WarNum, CcodeA, WarName, StartYr1, EndYr1, StartYr2, EndYr2, StartYr3, EndYr3, StartYr4, EndYr4, TotalBDeaths, Outcome)
