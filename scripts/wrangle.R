@@ -137,7 +137,7 @@ colgan <- colgan_raw |> #process colgan's data into a list of everyone who was r
       &  (!is.na(as_successor) | lead(as_successor) == as_revolutionary) #if rev, must have known successor
       & (as_successor != as_revolutionary | is.na(as_successor) | is.na(as_revolutionary)) #remove rare duplicate cases
       ) |>
-  select(leader, ccname, obsid, as_revolutionary, as_successor, transfer_year, code, revolutionaryleader, ccode)
+  select(leader, ccname, obsid, as_revolutionary, as_successor, transfer_year, stabb = code, revolutionaryleader, ccode) #standardize with cow/archigos here - did not realize until after coding this that stabb was the one they use and not code. whoops.
 
 
 
@@ -202,17 +202,50 @@ archigos <- archigos_raw |> #process archigos into the extra traits we want from
   distinct()
 
 ### state system
-state_system <- state_system_raw |> 
+state_system <- state_system_raw |>      
   filter(endyear >= 1942) |>  #drop any state instance ending before WWII
-  select(statenme, ccode, stateabb, styear) |>
+  select(statenme, ccode, stabb = stateabb , styear) |>
   group_by(ccode) |> 
   arrange(styear) |> 
   slice_head() |> #drop duplicate states
-  ungroup()
+  ungroup() |> 
+  mutate(statenme = replace_when(statenme,
+                                 stabb == "TAW" ~ "Republic of China",
+                                 stabb == "CHN" ~ "People's Republic of China"))
 
-message(setdiff(unique(colgan$ccode), state_system$ccode))    #test for missing country num codes
-message(setdiff(unique(colgan$code), state_system$stateabb))  #test for missing country letter codes
+message(setdiff(unique(colgan$ccode), state_system$ccode))    #test for missing country ccodes
+message(setdiff(unique(colgan$stabb), state_system$stabb))  #test for missing country stabbs
+
+state_system <- state_system |> semi_join(colgan, by = "ccode")
 
 ###COW civil wars
 COW <- cow_raw |> 
-  select(WarNum, CcodeA, WarName, StartYr1, EndYr1, StartYr2, EndYr2, StartYr3, EndYr3, StartYr4, EndYr4, TotalBDeaths, Outcome)
+  select(WarNum, ccode = CcodeA, WarName, StartYr1, EndYr1, StartYr2, EndYr2, StartYr3, EndYr3, StartYr4, EndYr4, TotalBDeaths, outcome = Outcome) |> 
+  semi_join(state_system, by = "ccode") |> 
+  mutate(stabb = tostabb(ccode))
+  
+
+##war grids
+war_years <- COW |>            #for each country and year, was there a civil war, and which civil war(s) was it? also commenting is going to get worse bc im running out of time
+  select(WarNum, stabb, StartYr1:EndYr4) |>
+  pivot_longer(
+    -c(WarNum, stabb),
+    names_to = c(".value", "round"),
+    names_pattern = "(StartYr|EndYr)(\\d)"
+  ) |>
+  filter(!is.na(StartYr), StartYr > 0) |>
+  mutate(
+    EndYr = if_else(is.na(EndYr) | EndYr <= 0, 2014, EndYr),
+    year  = map2(StartYr, EndYr, \(s, e) s:e)
+  ) |>
+  unnest(year) |>
+  filter(year >= 1940, year <= 2014) |>
+  distinct(stabb, year, WarNum) |>
+  group_by(stabb, year) |>
+  summarize(WarNum = list(unique(WarNum)), civil_war = 1L, .groups = "drop") |> 
+  complete(
+    stabb = unique(state_system$stabb),
+    year  = 1940:2014,
+    fill  = list(civil_war = 0L)
+  )
+
