@@ -137,7 +137,7 @@ colgan <- colgan_raw |> #process colgan's data into a list of everyone who was r
       &  (!is.na(as_successor) | lead(as_successor) == as_revolutionary) #if rev, must have known successor
       & (as_successor != as_revolutionary | is.na(as_successor) | is.na(as_revolutionary)) #remove rare duplicate cases
       ) |>
-  select(leader, ccname, obsid, as_revolutionary, as_successor, transfer_year, stabb = code, revolutionaryleader, ccode) #standardize with cow/archigos here - did not realize until after coding this that stabb was the one they use and not code. whoops.
+  select(leader, ccname, obsid, as_revolutionary, as_successor, transfer_year, stabb = code, revolutionaryleader, ccode, first_year) #standardize with cow/archigos here - did not realize until after coding this that stabb was the one they use and not code. whoops.
 
 
 
@@ -220,7 +220,7 @@ state_system <- state_system |> semi_join(colgan, by = "ccode")
 
 ###COW civil wars
 COW <- cow_raw |> 
-  select(WarNum, ccode = CcodeA, WarName, StartYr1, EndYr1, StartYr2, EndYr2, StartYr3, EndYr3, StartYr4, EndYr4, TotalBDeaths, outcome = Outcome) |> 
+  select(WarNum, ccode = CcodeA, WarName, StartYr1, EndYr1, StartYr2, EndYr2, StartYr3, EndYr3, StartYr4, EndYr4, deaths = TotalBDeaths, outcome = Outcome) |> 
   semi_join(state_system, by = "ccode") |> 
   mutate(stabb = tostabb(ccode))
   
@@ -249,3 +249,78 @@ war_years <- COW |>            #for each country and year, was there a civil war
     fill  = list(civil_war = 0L)
   )
 
+###successions (beyond is claudecode for now)
+successions <- colgan |>
+  filter(!is.na(as_successor)) |>
+  transmute(
+    as_revolutionary        = as_successor,
+    successor_id            = obsid,
+    successor               = leader,
+    successor_revolutionary = revolutionaryleader != 0,
+    stabb,
+    transfer_year
+  ) |>
+  left_join(
+    colgan |> select(obsid, revolutionary = leader),
+    by = c("as_revolutionary" = "obsid")
+  ) |>
+  left_join(
+    archigos |> select(obsid, exit, num.exit, exitcode, num.exitcode, posttenurefate, num.posttenurefate),
+    by = c("as_revolutionary" = "obsid")
+  ) |>
+  left_join(
+    archigos |> select(obsid, entry,num.entry),
+    by = c("successor_id" = "obsid")
+  )
+
+war_years_only <- war_years |>
+  filter(civil_war == 1) |>
+  select(stabb, year)
+
+war_check <- successions |>
+  select(successor_id, stabb, transfer_year) |>
+  left_join(war_years_only, by = "stabb", relationship = "many-to-many") |>
+  mutate(in_window = year >= transfer_year & year <= transfer_year + 10) |>
+  group_by(successor_id) |>
+  summarize(
+    next_war   = if (any(in_window, na.rm = TRUE)) min(year[in_window], na.rm = TRUE) - first(transfer_year) else -1,
+    war_before = any(year == transfer_year - 1, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+successions <- successions |>
+  left_join(war_check, by = "successor_id")
+
+# one row per war, with unknown deaths (COW uses negative codes) set to NA
+war_deaths <- COW |>
+  distinct(WarNum, deaths) |>
+  mutate(deaths = if_else(deaths < 0, NA, deaths))
+
+# one row per country-year-war
+war_ids <- war_years |>
+  filter(civil_war == 1) |>
+  select(stabb, year, WarNum) |>
+  unnest(WarNum)
+
+death_totals <- successions |>
+  select(successor_id, stabb, transfer_year) |>
+  inner_join(war_ids, by = "stabb", relationship = "many-to-many") |>
+  filter(year >= transfer_year, year <= transfer_year + 10) |>
+  distinct(successor_id, WarNum) |>               # count each war once per succession
+  left_join(war_deaths, by = "WarNum") |>
+  group_by(successor_id) |>
+  summarize(
+    war_deaths = sum(deaths, na.rm = TRUE),
+    n_wars     = n(),
+    .groups = "drop"
+  )
+
+successions <- successions |>
+  left_join(death_totals, by = "successor_id") |>
+  mutate(
+    war_deaths = replace_na(war_deaths, 0),
+    n_wars     = replace_na(n_wars, 0)
+  )
+
+write_rds(successions, "data/clean/successions.rds")
+write_csv(successions, "data/clean/successions.csv")

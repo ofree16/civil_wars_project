@@ -1,0 +1,85 @@
+as_revolutionary,successor_id,successor,successor_revolutionary,stabb,transfer_year,revolutionary,exit,num.exit,exitcode,num.exitcode,posttenurefate,num.posttenurefate,entry,num.entry,next_war,war_before,war_deaths,n_wars
+AFG-1978,AFG-1979,Karmal,FALSE,AFG,1979,Taraki,Irregular,3,"Removed by Other Government Actors, without Foreign Support",8,Death,3,Irregular,1,0,TRUE,54900,2
+AFG-1992,AFG-1996,Mullah Omar,TRUE,AFG,1996,Burhanuddin Rabbani,Irregular,3,"Removed by Rebels, without Foreign Support",4,OK,0,Irregular,1,0,TRUE,40000,1
+AFG-1996,AFG-2001,Hamid Karzai,FALSE,AFG,2001,Mullah Omar,Irregular,3,"Removed by Rebels, with Foreign Support",3,OK,0,Foreign Imposition,2,0,TRUE,40000,1
+ALB-1944,ALB-1985,Alia,FALSE,ALB,1985,Hoxha,Natural Death,2,Regular,0,Missing: Natural Death within Six Months of Losing Office,-777,Regular,0,-1,FALSE,0,0
+ALB-1992,ALB-1997,Fatos Nano,FALSE,ALB,1997,Berisha,Regular,1,Regular,0,OK,0,Regular,0,-1,FALSE,0,0
+ALG-1965,ALG-1978,Bitat,FALSE,ALG,1978,Boumedienne,Natural Death,2,Regular,0,Missing: Natural Death within Six Months of Losing Office,-777,Regular,0,-1,FALSE,0,0
+ARG-1946,ARG-1955,Aramburu,FALSE,ARG,1955,Peron,Irregular,3,"Removed by Military, without Foreign Support",6,Exile,1,Irregular,1,0,FALSE,2100,1
+BEN-1972,BEN-1991,"Soglo, N",FALSE,BEN,1991,Kerekou,Regular,1,Regular,0,OK,0,Regular,0,-1,FALSE,0,0
+BFO-1983,BFO-1987,Campaore,TRUE,BFO,1987,Sankara,Irregular,3,"Removed by Military, without Foreign Support",6,Death,3,Irregular,1,-1,FALSE,0,0
+BLR-1991,BLR-1994,Lukashenko,FALSE,BLR,1994,Shushkevich,Regular,1,Regular,0,OK,0,Regular,0,-1,FALSE,0,0
+BNG-1975,BNG-1981,Sattar,FALSE,BNG,1981,Ziaur Rahman,Irregular,3,"Removed by Military, without Foreign Support",6,Death,3,Regular,0,-1,FALSE,0,0
+BOL-1952,BOL-1956,Siles Zuazo,TRUE,BOL,1956,Paz Estenssoro,Regular,1,Regular,0,OK,0,Regular,0,-1,FALSE,0,0
+BOL-1956,BOL-1960,Paz Estenssoro,TRUE,BOL,1960,Siles Zuazo,Regular,1,Regular,0,OK,0,Regular,0,-1,FALSE,0,0
+BOL-1960,BOL-1964,Barrientos Ortuna,FALSE,BOL,1964,Paz Estenssoro,Irregular,3,"Removed by Military, without Foreign Support",6,Exile,1,Irregular,1,-1,FALSE,0,0
+BOL-1970,BOL-1971,Banzer Suarez,FALSE,BOL,1971,Torres,Irregular,3,"Removed by Military, without Foreign Support",6,Exile,1,Irregular,1,-1,FALSE,0,0
+BRA-1967,BRA-1969,Medici,FALSE,BRA,1969,Costa de Silva,Retired Due to Ill Health,2.1,Regular,0,Missing: Natural Death within Six Months of Losing Office,-777,Irregular,1,-1,FALSE,0,0
+BUI-1966,BUI-1976,Bagaza,TRUE,BUI,1976,Micombero,Irregular,3,"Removed by Military, without Foreign Support",6,Exile,1,Irregular,1,-1,FALSE,0,0
+BUI-1976,BUI-1987,Buyoya,TRUE,BUI,1987,Bagaza,Irregular,3,"Removed by Military, without Foreign Support",6,Exile,1,Irregular,1,6,FALSE,5000,1
+BUI-1987,BUI-1993,Kinigi,FALSE,BUI,1993,Buyoya,Regular,1,Regular,0,OK,0,Regular,0,0,FALSE,8150,2
+BUL-1989,BUL-1990,Popov,TRUE,BUL,1990,Mladenov,Regular,1,Regular,0,OK,0,Regular,0,-1,FALSE,0,0
+BUL-1990,BUL-1991,Dimitrov,FALSE,BUL,1991,Popov,Regular,1,Regular,0,Missing: No Information Found,-666,Regular,0,-1,FALSE,0,0
+CAM-1975,CAM-1979,Heng Samrin,FALSE,CAM,1979,Pol Pot,Foreign,4,Removed through Threat of Foreign Force,9,OK,0,Regular,0,10,FALSE,2100,1
+CHL-1973,CHL-1990,Aylwin,FALSE,CHL,1990,Pinochet,Regular,1,Regular,0,OK,0,Regular,0,-1,FALSE,0,0
+CHN-1949,CHN-1976,Hua Guofeng,FALSE,CHN,1976,Mao Zedong,Natural Death,2,Regular,0,Missing: Natural Death within Six Months of Losing Office,-777,Regular,0,-1,FALSE,0,0
+COM-1975,COM-1978,Abdallah,TRUE,COM,1978,Soilih,Irregular,3,"Removed by Military, without Foreign Support",6,Death,3,Irregular,1,-1,FALSE,0,0
+COM-1978,COM-1989,Djohar,FALSE,COM,1989,Abdallah,Irregular,3,"Removed by Other Government Actors, with Foreign Support",7,Exile,1,Regular,0,-1,FALSE,0,0
+CON-1969,CON-1977,Opango,FALSE,CON,1977,Ngouabi,Irregular,3,"Removed by Military, without Foreign Support",6,Death,3,Regular,0,-1,FALSE,0,0
+COS-1948,COS-1949,Otilia Ulate,FALSE,COS,1949,Leon Herrera,Regular,1,Regular,0,OK,0,Regular,0,-1,TRUE,0,0
+COS-1953,COS-1958,Echandi Jimenez,FALSE,COS,1958,Figueres Ferrer,Regular,1,Regular,0,OK,0,Regular,0,-1,FALSE,0,0
+CZE-1948,CZE-1953,Zapotocky,FALSE,CZE,1953,Gottwald,Natural Death,2,Regular,0,Missing: Natural Death within Six Months of Losing Office,-777,Regular,0,-1,FALSE,0,0
+DRC-1965,DRC-1997,Laurent Kabila,FALSE,DRC,1997,Mobutu,Irregular,3,"Removed by Rebels, without Foreign Support",4,Exile,1,Irregular,1,0,TRUE,149000,2
+EGY-1952,EGY-1954,Nasser,TRUE,EGY,1954,Naguib,Regular,1,Regular,0,Exile,1,Irregular,1,-1,FALSE,0,0
+EGY-1954,EGY-1970,Sadat,TRUE,EGY,1970,Nasser,Natural Death,2,Regular,0,Missing: Natural Death within Six Months of Losing Office,-777,Regular,0,-1,FALSE,0,0
+EGY-1970,EGY-1981,Mubarak,FALSE,EGY,1981,Sadat,Irregular,3,"Irregular, Other",111,Death,3,Regular,0,-1,FALSE,0,0
+ETH-1974,ETH-1977,Mengistu Marriam,TRUE,ETH,1977,Banti,Irregular,3,"Removed by Military, without Foreign Support",6,Death,3,Regular,0,0,TRUE,271900,4
+ETH-1977,ETH-1991,Meles Zenawi,TRUE,ETH,1991,Mengistu Marriam,Irregular,3,"Removed by Rebels, without Foreign Support",4,Exile,1,Irregular,1,0,TRUE,236500,2
+FIJ-1987,FIJ-1999,Chaudhry,FALSE,FIJ,1999,Rabuka,NA,NA,NA,NA,NA,NA,NA,NA,-1,FALSE,0,0
+GHA-1981,GHA-2001,John Agyekum Kufuor,FALSE,GHA,2001,Rawlings,Regular,1,Regular,0,OK,0,Regular,0,-1,FALSE,0,0
+GNB-1980,GNB-1999,Sanha,FALSE,GNB,1999,Vieira,Irregular,3,"Removed by Military, without Foreign Support",6,Exile,1,Irregular,1,0,TRUE,2000,1
+GRC-1967,GRC-1973,Gizikis,FALSE,GRC,1973,Papadopoulos,Irregular,3,"Removed by Military, without Foreign Support",6,Imprisonment,2,Irregular,1,-1,FALSE,0,0
+GUA-1954,GUA-1957,Flores Avendano,FALSE,GUA,1957,Castillo Armas,Irregular,3,Assassination by Unsupported Individual,11,Death,3,Irregular,1,9,FALSE,2428,1
+GUY-1966,GUY-1985,Hoyte,FALSE,GUY,1985,Burnham,Natural Death,2,Regular,0,Missing: Natural Death within Six Months of Losing Office,-777,Regular,0,-1,FALSE,0,0
+HUN-1989,HUN-1990,Antall,FALSE,HUN,1990,Szuros,Regular,1,Regular,0,OK,0,Regular,0,-1,FALSE,0,0
+IRQ-1958,IRQ-1963,Salem Aref,TRUE,IRQ,1963,Karrim Kassem,Irregular,3,"Removed by Military, without Foreign Support",6,Death,3,Irregular,1,0,TRUE,14000,3
+IRQ-1963,IRQ-1966,Rahmen Aref,FALSE,IRQ,1966,Salem Aref,Natural Death,2,Regular,0,Missing: Natural Death within Six Months of Losing Office,-777,Regular,0,0,TRUE,10500,3
+IRQ-1968,IRQ-1979,Saddam Hussein,TRUE,IRQ,1979,Hassan Al-Bakr,Regular,1,Regular,0,Missing: No Information Found,-666,Regular,0,6,FALSE,4000,1
+IRQ-1979,IRQ-2003,Paul Bremer,FALSE,IRQ,2003,Saddam Hussein,Foreign,4,Removed through Threat of Foreign Force,9,Imprisonment,2,Foreign Imposition,2,7,FALSE,10574,1
+LAO-1975,LAO-1992,Phounsavanh,TRUE,LAO,1992,Phomivan,Natural Death,2,Regular,0,Missing: Natural Death within Six Months of Losing Office,-777,Regular,0,-1,FALSE,0,0
+LAO-1992,LAO-1998,Siphandon,TRUE,LAO,1998,Phounsavanh,Regular,1,Regular,0,OK,0,Regular,0,-1,FALSE,0,0
+LBR-1980,LBR-1990,Sawyer,FALSE,LBR,1990,Doe,Irregular,3,"Removed by Rebels, without Foreign Support",4,Death,3,Foreign Imposition,2,0,TRUE,15750,2
+MAA-1980,MAA-1984,Sidi Ahmed Taya,FALSE,MAA,1984,Ould Haidalla,Irregular,3,"Removed by Military, without Foreign Support",6,Exile,1,Irregular,1,-1,FALSE,0,0
+MAG-1975,MAG-1993,Zafy,TRUE,MAG,1993,Ratsiraka,Regular,1,Regular,0,OK,0,Regular,0,-1,FALSE,0,0
+MAG-1993,MAG-1996,Ratsirahonana,FALSE,MAG,1996,Zafy,Regular,1,Regular,0,OK,0,Regular,0,-1,FALSE,0,0
+MLI-1968,MLI-1991,Amadou Toure,FALSE,MLI,1991,Traore,Irregular,3,"Removed by Military, without Foreign Support",6,Imprisonment,2,Irregular,1,-1,FALSE,0,0
+MON-1936,MON-1952,Tsedenbal,FALSE,MON,1952,Choibalsan,Natural Death,2,Regular,0,Missing: Natural Death within Six Months of Losing Office,-777,Regular,0,-1,FALSE,0,0
+MYA-1962,MYA-1988,Saw Maung,TRUE,MYA,1988,Ne Win,Regular,1,Regular,0,OK,0,Irregular,1,0,TRUE,69000,1
+MYA-1988,MYA-1992,Than Shwe,TRUE,MYA,1992,Saw Maung,Retired Due to Ill Health,2.1,Regular,0,OK,0,Regular,0,0,TRUE,69000,1
+MZM-1975,MZM-1986,Chissano,FALSE,MZM,1986,Machel,Natural Death,2,Regular,0,Missing: Natural Death within Six Months of Losing Office,-777,Regular,0,0,TRUE,20560,1
+NIC-1979,NIC-1990,Violeta Chamorro,FALSE,NIC,1990,Daniel Ortega,Regular,1,Regular,0,OK,0,Regular,0,-1,FALSE,0,0
+PAK-1958,PAK-1969,Yahya Khan,FALSE,PAK,1969,Ayub Khan,Irregular,3,"Popular Protest, without Foreign Support",2,OK,0,Irregular,1,2,FALSE,28600,2
+PAK-1977,PAK-1988,Bhutto Benazir,FALSE,PAK,1988,Zia,Irregular,3,"Irregular, Other",111,Death,3,Regular,0,-1,FALSE,0,0
+PAN-1968,PAN-1981,Florez Aguilar,FALSE,PAN,1981,Torrijos Herrera,Natural Death,2,Regular,0,Missing: Natural Death within Six Months of Losing Office,-777,Irregular,1,-1,FALSE,0,0
+PER-1968,PER-1975,Morales Bermudez,FALSE,PER,1975,Velasco Alvarado,Irregular,3,"Removed by Military, without Foreign Support",6,OK,0,Irregular,1,7,FALSE,12708,1
+POL-1990,POL-1995,Kwasniewski,FALSE,POL,1995,Walesa,Regular,1,Regular,0,OK,0,Regular,0,-1,FALSE,0,0
+ROK-1961,ROK-1979,Choi Kuy Hay,FALSE,ROK,1979,Hee Park,Irregular,3,"Removed by Other Government Actors, without Foreign Support",8,Death,3,Regular,0,-1,FALSE,0,0
+ROM-1989,ROM-1991,Stolojan,FALSE,ROM,1991,Roman,NA,NA,NA,NA,NA,NA,NA,NA,-1,FALSE,0,0
+RUS-1923,RUS-1953,Khrushchev,FALSE,RUS,1953,Stalin,Natural Death,2,Regular,0,Missing: Natural Death within Six Months of Losing Office,-777,Regular,0,-1,FALSE,0,0
+RUS-1991,RUS-2000,Putin,FALSE,RUS,2000,Yeltsin,Regular,1,Regular,0,OK,0,Regular,0,0,TRUE,8000,1
+SAL-1979,SAL-1980,Duarte,TRUE,SAL,1980,Majano Ramos,Irregular,3,Removed in Military Power Struggle Short of Coup,16,Exile,1,Irregular,1,0,TRUE,24000,1
+SAL-1980,SAL-1982,Magana Borjo,FALSE,SAL,1982,Duarte,Regular,1,Regular,0,OK,0,Regular,0,0,TRUE,24000,1
+SAU-1927,SAU-1953,Saud,FALSE,SAU,1953,Aziz,Natural Death,2,Regular,0,Missing: Natural Death within Six Months of Losing Office,-777,Regular,0,-1,FALSE,0,0
+SPN-1939,SPN-1975,Arias Navarro,FALSE,SPN,1975,Franco,Natural Death,2,Regular,0,Missing: Natural Death within Six Months of Losing Office,-777,Regular,0,-1,FALSE,0,0
+SUD-1969,SUD-1985,Abdul Rahman Swaredahab,FALSE,SUD,1985,Nimeiri,Irregular,3,"Removed by Military, without Foreign Support",6,Imprisonment,2,Irregular,1,0,TRUE,100000,1
+SYR-1963,SYR-1966,"El-Atassi, N.",FALSE,SYR,1966,Al-Hafiz,Irregular,3,"Removed by Military, without Foreign Support",6,Imprisonment,2,Irregular,1,-1,FALSE,0,0
+TAW-1928,TAW-1975,Yen Chia-Kan,FALSE,TAW,1975,Chiang Kai-shek,Natural Death,0,Regular,0,Missing: Natural Death within Six Months of Losing Office,-777,Regular,0,-1,FALSE,0,0
+TAZ-1961,TAZ-1985,Mwinyi,FALSE,TAZ,1985,Nyerere,Regular,1,Regular,0,OK,0,Regular,0,-1,FALSE,0,0
+THI-1946,THI-1957,Thanon Kittakachorn,FALSE,THI,1957,Plaek Pibulsongkram,Irregular,3,"Removed by Military, without Foreign Support",6,OK,0,Regular,0,-1,FALSE,0,0
+THI-1958,THI-1963,Thanon Kittakachorn,TRUE,THI,1963,Sarit,Natural Death,2,Regular,0,Missing: Natural Death within Six Months of Losing Office,-777,Regular,0,9,FALSE,2000,1
+THI-1963,THI-1973,Sanya,FALSE,THI,1973,Thanon Kittakachorn,Irregular,3,"Popular Protest, without Foreign Support",2,Exile,1,Irregular,1,0,TRUE,2000,1
+UGA-1971,UGA-1979,Banaisa,FALSE,UGA,1979,Amin,Foreign,4,Removed through Threat of Foreign Force,9,Exile,1,Regular,0,3,FALSE,52516,2
+YAR-1962,YAR-1967,Al-Iryani,FALSE,YAR,1967,AL-Sallal,Irregular,3,"Removed by Military, without Foreign Support",6,Exile,1,Irregular,1,0,TRUE,53500,1
+YPR-1969,YPR-1978,Ismail,TRUE,YPR,1978,Ali Rubayyi,Irregular,3,"Removed by Rebels, with Foreign Support",3,Death,3,Regular,0,8,FALSE,4000,1
+YUG-1945,YUG-1980,Mijatovic,FALSE,YUG,1980,Tito,Natural Death,2,Regular,0,Missing: Natural Death within Six Months of Losing Office,-777,Regular,0,-1,FALSE,0,0
+YUG-1989,YUG-2000,Kostunica,FALSE,YUG,2000,Milosevic,Regular,1,Regular,0,Imprisonment,2,Regular,0,-1,TRUE,0,0
