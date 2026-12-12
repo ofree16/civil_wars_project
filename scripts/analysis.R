@@ -25,6 +25,9 @@ plot_war <- function(data, title) {
     theme_minimal()
 }
 
+
+###civil wars %s
+
 # 1. wars already underway before the succession
 plot_data |>
   filter(war_before) |>
@@ -33,11 +36,74 @@ plot_data |>
 # 2.no ongoing wars, three exit types only
 plot_data |>
   filter(!war_before,
-         exit %in% c("Natural Death", "Retired due to Ill Health", "Assassination (unsupported)")) |>
+         (num.exit %in% c(1.0, 2.1, 2.0) |
+            num.exitcode == 11)) |>
   plot_war("Civil war onset after revolutionary leaders' peaceful successions")
 
 #3. all successions
 plot_war(plot_data, "All revolutionary successions")
+
+#4 political, no war
+plot_data |>
+  filter(!war_before,
+         !(num.exit %in% c(1.0, 2.1, 2.0) |
+            num.exitcode == 11)) |>
+  plot_war("Civil war onset after revolutionary leaders' political successions, no war")
+
+#5 political
+plot_data |>
+  filter(
+         !(num.exit %in% c(1.0, 2.1, 2.0) |
+             num.exitcode == 11)) |>
+  plot_war("Civil war onset after revolutionary leaders' political successions")
+
+#6 not peaceful
+plot_data |>
+  filter(war_before |
+    !(num.exit %in% c(1.0, 2.1, 2.0) |
+        num.exitcode == 11)) |>
+  plot_war("Civil war onset after revolutionary leaders' non peaceful successions")
+
+###deaths
+irregular_ongoing <- plot_data |>
+  filter(succession_type == "Irregular", war_before)
+
+not_peaceful <- plot_data |>
+  mutate(not_peaceful = war_before | num.exit %in% c(1.0, 2.1, 2.0))
+
+# the 87.1%
+mean(not_peaceful$not_peaceful)
+
+# of those, the share with a civil war in the window (the 67%)
+not_peaceful |>
+  filter(not_peaceful) |>
+  summarize(pct_war = mean(war_before | next_war >= 0))
+
+# total deaths, counting each war once
+not_peaceful |>
+  filter(not_peaceful, war_before | next_war >= 0) |>
+  select(successor_id, stabb, transfer_year) |>
+  inner_join(war_ids, by = "stabb", relationship = "many-to-many") |>
+  filter(year >= transfer_year - 1, year <= transfer_year + 10) |>
+  distinct(WarNum) |>
+  left_join(war_deaths, by = "WarNum") |>
+  summarize(
+    n_wars       = n(),
+    n_unknown    = sum(is.na(deaths)),
+    total_deaths = sum(deaths, na.rm = TRUE)
+  )
+
+irregular_ongoing |>
+  select(successor_id, stabb, transfer_year) |>
+  inner_join(war_ids, by = "stabb", relationship = "many-to-many") |>
+  filter(year >= transfer_year - 1, year <= transfer_year + 10) |>
+  distinct(WarNum) |>
+  left_join(war_deaths, by = "WarNum") |>
+  summarize(
+    n_wars   = n(),
+    n_unknown = sum(is.na(deaths)),
+    total_deaths = sum(deaths, na.rm = TRUE)
+  )
 
 
 plot_data |> count(succession_type, war_10y)
