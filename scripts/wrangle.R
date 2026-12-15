@@ -15,15 +15,14 @@ state_system_raw <- read.csv("data/raw/COW/States2024/statelist2024.csv")
 colgan <- colgan_raw |> #process colgan's data into a list of everyone who was revolutionary or succeeded a revolutionary
   
   #initial processing
-  select(leader, revolutionaryleader, irregulartransition, radicalideology, foreigninstall, foundingleader, startdate, ccname, code, stabb, ccode) |>
+  select(leader, revolutionaryleader, irregulartransition, radicalideology, foreigninstall, foundingleader, startdate, ccname, code = stabb, ccode) |> #there was early confusion between code and stabb so its sloppy in this block
   distinct() |> 
   mutate(    
-    code = coalesce(na_if(stabb, ""), na_if(code, "")), #for some reason some codes are missing. stabb works as a backup, but has problems with the ussr so isnt the main thing i used
-    first_year = year(dmy(startdate)), #apparently "start_year" in the original dataset is when the state was founded, so this is the year from startdate)
+    first_year = year(dmy(startdate)), #"start_year" in the original dataset is when the state was founded, this is the first year of the observed leader
   ) |> 
   
   #china coding changes
-  filter(!str_detect(leader, "Li Tsung")) |> #drop li zongren to facilitate cks change
+  filter(!str_detect(leader, "Li Tsung|Gongbo")) |> #drop li zongren to facilitate cks change & drop chen gongbo bc that was an unrecognized puppet state and shouldnt be in here to begin with
   mutate(
     leader = if_else(str_detect(leader, "Mao Tse"), "Mao Zedong", leader), #change to pinyin to match more common rendering
     is_cks = (leader == "Chiang Kai-shek"), #i do so much with him that this is most convenient
@@ -39,12 +38,11 @@ colgan <- colgan_raw |> #process colgan's data into a list of everyone who was r
   
   #yemen coding changes
   mutate(
-    code = case_when(                                     #north and south yemen are coded really weirdly
-      ccode == 678 & first_year < 1990 ~ "YAR",           #specifically, sometimes north yemen becomes regular yemen when it shouldnt be. this fixes that
-      ccode == 680                        ~ "YPR",        #there are some other problems with the yemen data, but it seems no one there had a peaceful ending anyway
-      .default = code                                     #so in practice they'll just be dropped later
-    ),
-  ) |> 
+    code = replace_when(code,
+                        code == "YAR" ~ "YEM"),
+    ccode = replace_when(ccode,
+                         code == "YEM" ~ 678), #code all united & north yemens as the original yemen
+  ) |>
   
   #sudan changes
   filter(!(leader == "Nimeiri" & first_year == 1971)) |> #he was overthrown for a few days once and it causes him to show up twice, but id view that as one term
@@ -66,6 +64,7 @@ colgan <- colgan_raw |> #process colgan's data into a list of everyone who was r
   
   #fiji changes
   mutate(code = if_else(code == "FJI", "FIJ", code)) |> 
+  filter(!is.na(ccode)) |> #there are some blank rows here for some reason
   
   #romania changes
   mutate(code = if_else(code == "RUM", "ROM", code)) |> 
@@ -73,14 +72,20 @@ colgan <- colgan_raw |> #process colgan's data into a list of everyone who was r
   #pakistan changes
   mutate(ccode = if_else(ccode == 769, 770, ccode)) |> 
   
+  #dr congo changes
+  mutate(code = replace_when(code, code == "ZAI" ~ "DRC")) |> 
+  
   #ethiopia changes
-  mutate(ccode = if_else(ccode == 529, 530, ccode)) |> #i have no idea why colgans data had it as 529 for a decade
+  mutate(ccode = replace_when(ccode, ccode == 529 ~ 530)) |> #i have no idea why colgans data had it as 529 for a decade
   
   #bangladesh changes
   mutate(first_year = (if_else(leader == "Ziaur Rahman", 1975, first_year))) |> 
   
   #russia/ussr changes
   mutate(code = if_else(code == "USR", "RUS", code)) |> 
+  
+  #vietnam change
+  mutate(ccode = replace_when(ccode, code == "DRV" ~ 816)) |> 
   
   #determine revolutionary status
   mutate(
@@ -100,45 +105,29 @@ colgan <- colgan_raw |> #process colgan's data into a list of everyone who was r
   #extra leaders
   bind_rows(
     tribble(
-      ~leader,     ~ccname,     ~code, ~obsid,     ~transfer_year, ~first_year, ~revolutionaryleader,
-      "Castro R.", "Cuba",      "CUB", "CUB-2008", 2008,2008,0,#these three were outside of the data set, eliminating the revolutionaries they succeeded.
-      "Maduro",    "Venezuela", "VEN", "VEN-2013", 2013,2013,0,#colgan likely did this bc cow ends in 2014, so ending in 2004 gives 10 years of violence to analyze
-      "Camara",    "Guinea",    "GIN", "GIN-2008", 2008,2008,0, #but i know in these three cases there were not civil wars that will meet my definition
-                                                               #furthermore, since only eight figures were filtered out this way, and five of them would be filtered
-                                                               #later anyway (museveni is still alive, gaddafi, barre, al-bashir, and mugabe lost power politically)
+      ~leader,     ~ccname,     ~code, ~obsid,     ~transfer_year, ~first_year, ~revolutionaryleader, ~ccode,
+      #earlier on I wanted to add some missing leaders to finish out some long terms, but I changed my mind since I cannot sufficiently do this without adding bias or coding issues
+      # "Castro R.", "Cuba",      "CUB", "CUB-2008", 2008,2008,0,
+      # "Maduro",    "Venezuela", "VEN", "VEN-2013", 2013,2013,0,
+      # "Camara",    "Guinea",    "GIN", "GIN-2008", 2008,2008,0,
       
-      "Khamenei",  "Iran",      "IRN", "IRN-1989", 1989,1989,0, #fix the iran succession from earlier
+      "Khamenei",  "Iran",      "IRN", "IRN-1989", 1989,1989,0,630, #fix the iran succession from earlier
       
     )                                                         
   ) |>                                                        
  
-  #code successors
+  # code successors
   group_by(code) |>
-  arrange(first_year) |> 
+  arrange(first_year) |>
   mutate(
-    as_successor = case_when( #this is in two vars instead of one bc someone might be both a revolutionary and the successor to one
-      lag(revolutionaryleader) != 0 & !is_cks ~ lag(obsid), #his ghost haunts me even now
-      .default = NA
-    ),
-    as_revolutionary = case_when(
-      revolutionaryleader != 0 ~ obsid,
-      .default = NA
-    ),
-    transfer_year = case_when(
-      !is.na(as_successor) ~ first_year, #the year we start measuring civil war is the first year the successor was in power
-      .default = NA
-    )
-  ) |> 
-  ungroup() |> 
-    
-  #determine relevant leaders to keep
-  arrange(obsid) |> 
-  filter((!is.na(as_successor) | !is.na(as_revolutionary)) #must be a successor or a revolutionary
-      &  (!is.na(as_successor) | lead(as_successor) == as_revolutionary) #if rev, must have known successor
-      & (as_successor != as_revolutionary | is.na(as_successor) | is.na(as_revolutionary)) #remove rare duplicate cases
-      ) |>
-  select(leader, ccname, obsid, as_revolutionary, as_successor, transfer_year, stabb = code, revolutionaryleader, ccode, first_year) #standardize with cow/archigos here - did not realize until after coding this that stabb was the one they use and not code. whoops.
+    successor = case_when(
+      is.na(lead(leader)) ~ "Last successor",
+      .default = lead(leader)
+      )
 
+  ) |>
+  ungroup() |>
+  select(leader, ccname, obsid, successor, stabb = code, revolutionaryleader, ccode, first_year)
 
 
 
@@ -165,8 +154,8 @@ archigos <- archigos_raw |> #process archigos into the extra traits we want from
                             leader == "Soglo" ~ "Soglo, C",
                             #leader ==
                             .default = leader),
-         #a yemen code change
-         obsid = if_else(idacr == "YEM", str_replace(obsid, "YEM", "YAR"), obsid), #apply yemen fix on this side
+         # #a yemen code change
+         # obsid = if_else(idacr == "YEM", str_replace(obsid, "YEM", "YAR"), obsid), #apply yemen fix on this side
          ) |> 
   
   #entire code block just to exile chiang bc im not very good at r
@@ -211,7 +200,9 @@ state_system <- state_system_raw |>
   ungroup() |> 
   mutate(statenme = replace_when(statenme,
                                  stabb == "TAW" ~ "Republic of China",
-                                 stabb == "CHN" ~ "People's Republic of China"))
+                                 stabb == "CHN" ~ "People's Republic of China"),
+         stabb = replace_when(stabb, stabb == "YAR" ~ "YEM")
+         )
 
 message(setdiff(unique(colgan$ccode), state_system$ccode))    #test for missing country ccodes
 message(setdiff(unique(colgan$stabb), state_system$stabb))  #test for missing country stabbs
@@ -250,77 +241,77 @@ war_years <- COW |>            #for each country and year, was there a civil war
   )
 
 ###successions (beyond is claudecode for now)
-successions <- colgan |>
-  filter(!is.na(as_successor)) |>
-  transmute(
-    as_revolutionary        = as_successor,
-    successor_id            = obsid,
-    successor               = leader,
-    successor_revolutionary = revolutionaryleader != 0,
-    stabb,
-    transfer_year
-  ) |>
-  left_join(
-    colgan |> select(obsid, revolutionary = leader),
-    by = c("as_revolutionary" = "obsid")
-  ) |>
-  left_join(
-    archigos |> select(obsid, exit, num.exit, exitcode, num.exitcode, posttenurefate, num.posttenurefate),
-    by = c("as_revolutionary" = "obsid")
-  ) |>
-  left_join(
-    archigos |> select(obsid, entry,num.entry),
-    by = c("successor_id" = "obsid")
-  )
-
-war_years_only <- war_years |>
-  filter(civil_war == 1) |>
-  select(stabb, year)
-
-war_check <- successions |>
-  select(successor_id, stabb, transfer_year) |>
-  left_join(war_years_only, by = "stabb", relationship = "many-to-many") |>
-  mutate(in_window = year >= transfer_year & year <= transfer_year + 10) |>
-  group_by(successor_id) |>
-  summarize(
-    next_war   = if (any(in_window, na.rm = TRUE)) min(year[in_window], na.rm = TRUE) - first(transfer_year) else -1,
-    war_before = any(year == transfer_year - 1, na.rm = TRUE),
-    .groups = "drop"
-  )
-
-successions <- successions |>
-  left_join(war_check, by = "successor_id")
-
-# one row per war, with unknown deaths (COW uses negative codes) set to NA
-war_deaths <- COW |>
-  distinct(WarNum, deaths) |>
-  mutate(deaths = if_else(deaths < 0, NA, deaths))
-
-# one row per country-year-war
-war_ids <- war_years |>
-  filter(civil_war == 1) |>
-  select(stabb, year, WarNum) |>
-  unnest(WarNum)
-
-death_totals <- successions |>
-  select(successor_id, stabb, transfer_year) |>
-  inner_join(war_ids, by = "stabb", relationship = "many-to-many") |>
-  filter(year >= transfer_year, year <= transfer_year + 10) |>
-  distinct(successor_id, WarNum) |>               # count each war once per succession
-  left_join(war_deaths, by = "WarNum") |>
-  group_by(successor_id) |>
-  summarize(
-    war_deaths = sum(deaths, na.rm = TRUE),
-    n_wars     = n(),
-    .groups = "drop"
-  )
-
-successions <- successions |>
-  left_join(death_totals, by = "successor_id") |>
-  mutate(
-    war_deaths = replace_na(war_deaths, 0),
-    n_wars     = replace_na(n_wars, 0)
-  )
-
-write_rds(successions, "data/clean/successions.rds")
-write_csv(successions, "data/clean/successions.csv")
+# successions <- colgan |>
+#   filter(!is.na(as_successor)) |>
+#   transmute(
+#     as_revolutionary        = as_successor,
+#     successor_id            = obsid,
+#     successor               = leader,
+#     successor_revolutionary = revolutionaryleader != 0,
+#     stabb,
+#     transfer_year
+#   ) |>
+#   left_join(
+#     colgan |> select(obsid, revolutionary = leader),
+#     by = c("as_revolutionary" = "obsid")
+#   ) |>
+#   left_join(
+#     archigos |> select(obsid, exit, num.exit, exitcode, num.exitcode, posttenurefate, num.posttenurefate),
+#     by = c("as_revolutionary" = "obsid")
+#   ) |>
+#   left_join(
+#     archigos |> select(obsid, entry,num.entry),
+#     by = c("successor_id" = "obsid")
+#   )
+# 
+# war_years_only <- war_years |>
+#   filter(civil_war == 1) |>
+#   select(stabb, year)
+# 
+# war_check <- successions |>
+#   select(successor_id, stabb, transfer_year) |>
+#   left_join(war_years_only, by = "stabb", relationship = "many-to-many") |>
+#   mutate(in_window = year >= transfer_year & year <= transfer_year + 10) |>
+#   group_by(successor_id) |>
+#   summarize(
+#     next_war   = if (any(in_window, na.rm = TRUE)) min(year[in_window], na.rm = TRUE) - first(transfer_year) else -1,
+#     war_before = any(year == transfer_year - 1, na.rm = TRUE),
+#     .groups = "drop"
+#   )
+# 
+# successions <- successions |>
+#   left_join(war_check, by = "successor_id")
+# 
+# # one row per war, with unknown deaths (COW uses negative codes) set to NA
+# war_deaths <- COW |>
+#   distinct(WarNum, deaths) |>
+#   mutate(deaths = if_else(deaths < 0, NA, deaths))
+# 
+# # one row per country-year-war
+# war_ids <- war_years |>
+#   filter(civil_war == 1) |>
+#   select(stabb, year, WarNum) |>
+#   unnest(WarNum)
+# 
+# death_totals <- successions |>
+#   select(successor_id, stabb, transfer_year) |>
+#   inner_join(war_ids, by = "stabb", relationship = "many-to-many") |>
+#   filter(year >= transfer_year, year <= transfer_year + 10) |>
+#   distinct(successor_id, WarNum) |>               # count each war once per succession
+#   left_join(war_deaths, by = "WarNum") |>
+#   group_by(successor_id) |>
+#   summarize(
+#     war_deaths = sum(deaths, na.rm = TRUE),
+#     n_wars     = n(),
+#     .groups = "drop"
+#   )
+# 
+# successions <- successions |>
+#   left_join(death_totals, by = "successor_id") |>
+#   mutate(
+#     war_deaths = replace_na(war_deaths, 0),
+#     n_wars     = replace_na(n_wars, 0)
+#   )
+# 
+# write_rds(successions, "data/clean/successions.rds")
+# write_csv(successions, "data/clean/successions.csv")
