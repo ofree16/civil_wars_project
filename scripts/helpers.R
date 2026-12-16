@@ -29,5 +29,9 @@ tostabb <- function(code) {
 }
 
 toccode <- function(abb) {
-  state_system$ccode[match(abb, state_system$stabb)]
+  case_when(
+    str_detect(abb, "YEM|YAR") ~ 678,
+    str_detect("ZAR") ~ 490,
+    .default = state_system$ccode[match(abb, state_system$stabb)]
+    )
 }
