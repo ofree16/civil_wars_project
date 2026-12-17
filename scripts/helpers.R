@@ -36,3 +36,11 @@ toccode <- function(abb) {
     .default = state_system$ccode[match(abb, state_system$stabb)]
     )
 }
+
+tocname <- function(country) {
+  if_else(
+    is.numeric(country),
+    state_system$statenme[match(country, state_system$ccode)],  #if given ccode
+    state_system$statenme[match(country, state_system$stabb)]   #if given stabb
+  )
+}
