@@ -277,14 +277,14 @@ war_years <- COW |>            #for each country and year, was there a civil war
 #############################################
 #                                           # 
 #           AI DISCLOSURE CUTOFF            #
-#        NO MORE RELEVANT AI USAGE          #
-#          PAST THIS LINE                   #
-#         EXCEPT FOR REVIEW AND             #
-#             MINOR QUESTIONS               #
+#        NO MORE MAJOR AI USAGE             #
+#          PAST THIS LINE. ONLY             #
+#         REVIEW AND MINOR QUESTIONS        #
 #                                           #
 #############################################
 
 ###successions
+
 successions <- colgan |> 
   select(
     succid = obsid, #succession id format: STABB-(first year of outgoing rule) - example: YEM-1956
@@ -304,6 +304,16 @@ successions <- colgan |>
     #num.exitcode
     #num.fate
     #family_ties - did they incoming ties to a previous leader? 0 none, 1 to outgoing, 2 not to outgoing
+  ) |> 
+  
+  #add the rest of what we can get without joining data
+  group_by(stabb) |> 
+  arrange(transfer_year, .by_group = TRUE) |> 
+  mutate(
+    incoming = lead(outgoing),
+    cname = tocname(stabb),
+    first_year_temp = transfer_year,   #in case we need it during this process
+    transfer_year = lead(transfer_year),
   )
   
 
