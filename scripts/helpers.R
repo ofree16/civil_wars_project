@@ -46,7 +46,7 @@ tocname <- function(country) {
 }
 
 #civil wars
-next_war <- function(country, year = NULL){
+next_war <- function(country, year = NULL, deaths = FALSE){
   if(is.null(year)) {
     year = as.integer(str_extract(country, "\\d+"))
     country = str_extract(country, "[A-z]+")
@@ -54,19 +54,28 @@ next_war <- function(country, year = NULL){
   
   has_war <- function(year) str_c(country, "-", year) %in% (filter(war_years, civil_war == 1))$obsid
   
-  case_when(
-    has_war(year - 1) ~ -2,         #already a war
-    has_war(year)|
-      has_war(year + 1) ~ 1,        #war within a year
-    has_war(year + 2)|
-      has_war(year + 3)|
-      has_war(year + 4)|
-      has_war(year + 5)|
-      has_war(year + 6)|
-      has_war(year + 7)|
-      has_war(year + 8)|
-      has_war(year + 9)|
-      has_war(year + 10) ~ 10,      #war within 10 years
-    .default = -1                   #no war within 10 years
-  )
+  get_wars <- function(year) war_years$WarNum[match(str_c(country, "-", year), war_years$obsid)]
+
+  if(!deaths){  #for determining war occurence
+    case_when(
+      has_war(year - 1) ~ -2,         #already a war
+      has_war(year)|
+        has_war(year + 1) ~ 1,        #war within a year
+      has_war(year + 2)|
+        has_war(year + 3)|
+        has_war(year + 4)|
+        has_war(year + 5)|
+        has_war(year + 6)|
+        has_war(year + 7)|
+        has_war(year + 8)|
+        has_war(year + 9)|
+        has_war(year + 10) ~ 10,      #war within 10 years
+      .default = -1                   #no war within 10 years
+    )
+  } else { #for determining period deaths
+    wars <- map(-1:10, \(n) get_wars(year + n)) |> 
+      unlist() |> 
+      unique()
+    sum(COW$deaths[match(wars, COW$WarNum)], na.rm = TRUE)
+  }
 }

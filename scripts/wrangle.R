@@ -23,7 +23,7 @@ state_system_raw <- read.csv("data/raw/COW/States2024/statelist2024.csv")
 #                                                                              #
 ################################################################################
 
-### state system
+#### state system ####
 state_system <- state_system_raw |>      
   filter(endyear >= 1942) |>  #drop any state instance ending before WWII
   select(statenme, ccode, stabb = stateabb , styear) |>
@@ -46,7 +46,7 @@ state_system <- state_system_raw |>
     ),
   )
 
-### COLGAN
+#### COLGAN ####
 
 colgan <- colgan_raw |> #process colgan's data into a list of everyone who was revolutionary or succeeded a revolutionary
   
@@ -182,7 +182,7 @@ colgan <- colgan_raw |> #process colgan's data into a list of everyone who was r
 
 
 
-### ARCHIGOS
+#### ARCHIGOS ####
 archigos <- archigos_raw |> #process archigos into the extra traits we want from the selected colgan leaders
   select(
     #for coding purposes
@@ -243,7 +243,7 @@ archigos <- archigos_raw |> #process archigos into the extra traits we want from
 message(setdiff(unique(colgan$ccode), state_system$ccode))    #test for missing country ccodes
 message(setdiff(unique(colgan$stabb), state_system$stabb))  #test for missing country stabbs
 
-###COW civil wars
+#### COW civil wars ####
 COW <- cow_raw |> 
   select(WarNum, ccode = CcodeA, WarName, StartYr1, EndYr1, StartYr2, EndYr2, StartYr3, EndYr3, StartYr4, EndYr4, deaths = TotalBDeaths, outcome = Outcome) |> 
   semi_join(state_system, by = "ccode") |> 
@@ -286,7 +286,7 @@ war_years <- COW |>            #for each country and year, was there a civil war
 #                                           #
 #############################################
 
-###successions
+#### successions ####
 
 successions <- colgan |> 
   select(
@@ -319,9 +319,11 @@ successions <- colgan |>
     first_year_temp = transfer_year,   #in case we need it during this process
     transfer_year = lead(transfer_year),
   ) |> 
+  ungroup() |> 
   
   #civil war handling
   
+  rowwise() |> 
   mutate(
     num.civil_war = next_war(succid),
     civil_war = case_when(
@@ -330,7 +332,8 @@ successions <- colgan |>
       num.civil_war == 1 ~ "Civil war within 1 year",
       num.civil_war == 10 ~ "Civil war within 10 years",
       .default = "Coding Error"
-    )
+    ),
+    deaths = next_war(succid, deaths = TRUE)     #NOTE: by coincidence, when filtering for revolutionary cases w/out ongoing civil war, there is no overlap in death windows. however, given a different input, death sums could duplicate.
   )
   
 
@@ -376,14 +379,14 @@ successions <- colgan |>
 # successions <- successions |>
 #   left_join(war_check, by = "successor_id")
 # 
-# # one row per war, with unknown deaths (COW uses negative codes) set to NA
-war_deaths <- COW |>
-  distinct(WarNum, deaths) |>
-  mutate(deaths = if_else(deaths < 0, NA, deaths))
-# 
-# # one row per country-year-war
-# war_ids <- war_years |>
-#   filter(civil_war == 1) |>
+# # # one row per war, with unknown deaths (COW uses negative codes) set to NA
+# war_deaths <- COW |>
+#   distinct(WarNum, deaths) |>
+#   mutate(deaths = if_else(deaths < 0, NA, deaths))
+# # 
+# # # one row per country-year-war
+# # war_ids <- war_years |>
+# #   filter(civil_war == 1) |>
 #   select(stabb, year, WarNum) |>
 #   unnest(WarNum)
 # 
