@@ -8,7 +8,25 @@ archigos_raw <- read_tsv("data/raw/archigos/archigos_rough")
 cow_raw <- read.csv("data/raw/COW/INTRA-STATE WARS v5.1 CSV.csv")
 state_system_raw <- read.csv("data/raw/COW/States2024/statelist2024.csv")
 
-#chiang kai-shek getting exiled has caused me so much suffering
+#chiang kai-shek getting exiled caused me so much suffering that i dont even want to bother with split germany
+
+### state system
+state_system <- state_system_raw |>      
+  filter(endyear >= 1942) |>  #drop any state instance ending before WWII
+  select(statenme, ccode, stabb = stateabb , styear) |>
+  group_by(ccode) |> 
+  arrange(styear) |> 
+  slice_head() |> #drop duplicate states
+  ungroup() |> 
+  mutate(
+    stabb = replace_when(stabb, stabb == "YAR" ~ "YEM"),
+    statenme = replace_when(statenme,
+                            stabb == "TAW" ~ "Republic of China",
+                            stabb == "CHN" ~ "People's Republic of China",
+                            stabb == "YEM" ~ "Yemen, North or United",
+                            stabb == "YPR" ~ "Yemen, South",
+    ),
+  )
 
 ### COLGAN
 
@@ -117,17 +135,22 @@ colgan <- colgan_raw |> #process colgan's data into a list of everyone who was r
   ) |>                                                        
  
   # code successors
+  distinct() |> 
   group_by(code) |>
   arrange(first_year) |>
   mutate(
     successor = case_when(
-      is.na(lead(leader)) ~ "Last successor",
-      .default = lead(leader)
-      )
+      is.na(lead(leader)) ~ "last",
+      .default = lead(obsid)
+      ),
+    # predecessor = case_when(
+    #   is.na(lag(leader)) ~ "first",
+    #   .default = lag(obsid)
+    # )
 
   ) |>
   ungroup() |>
-  select(leader, ccname, obsid, successor, stabb = code, revolutionaryleader, ccode, first_year)
+  select(leader, obsid, successor, stabb = code, revolutionaryleader, first_year)
 
 
 
@@ -190,24 +213,11 @@ archigos <- archigos_raw |> #process archigos into the extra traits we want from
   select(!leadid) |>      #no longer needed after this step
   distinct()
 
-### state system
-state_system <- state_system_raw |>      
-  filter(endyear >= 1942) |>  #drop any state instance ending before WWII
-  select(statenme, ccode, stabb = stateabb , styear) |>
-  group_by(ccode) |> 
-  arrange(styear) |> 
-  slice_head() |> #drop duplicate states
-  ungroup() |> 
-  mutate(statenme = replace_when(statenme,
-                                 stabb == "TAW" ~ "Republic of China",
-                                 stabb == "CHN" ~ "People's Republic of China"),
-         stabb = replace_when(stabb, stabb == "YAR" ~ "YEM")
-         )
 
 message(setdiff(unique(colgan$ccode), state_system$ccode))    #test for missing country ccodes
 message(setdiff(unique(colgan$stabb), state_system$stabb))  #test for missing country stabbs
 
-state_system <- state_system |> semi_join(colgan, by = "ccode")
+# state_system <- state_system |> semi_join(colgan, by = "ccode")
 
 ###COW civil wars
 COW <- cow_raw |> 
@@ -239,6 +249,51 @@ war_years <- COW |>            #for each country and year, was there a civil war
     year  = 1940:2014,
     fill  = list(civil_war = 0L)
   )
+
+################################################################################
+#                                                                              #
+#                        AI DISCLOSURE NOTICE:                                 #
+#                                                                              #
+#    The above code was written with assistance from Claude because I          #
+#    was still relearning R. Nothing was directly copied, but I relied         #
+#    heavily on its explanations of syntax and the particulars of R in         #
+#    implementing my own logic. I do not believe any of the advice would       #
+#    be direct enough to require citation if I had gotten it from a            #
+#    human, which is why it is not mentioned in the bibliography of            #
+#    either paper. No information that made it to the final papers ori-        #
+#    ginated from Claude. It merely helped me process it. This is also         #
+#    why a lot of the above code follows inconsistent formatting and           #
+#    inelegant structures. At this point in the project, I feel I have         #
+#    relearned enough to go forward using only the documentation and           #
+#    perhaps occasional Claude advice, so the following code will be           #
+#    fully my own. That said, due to time constraints, I am not going to       #
+#    rewrite the above code since it already does what I want it to and        #
+#    was written by me (under AI advisement) anyway.                           #
+#                                                                              #
+################################################################################
+
+###successions
+successions <- colgan |> 
+  select(
+    succid = obsid, #succession id format: STABB-(first year of outgoing rule) - example: YEM-1956
+    outgoing = leader,
+    #incoming
+    #cname - will be useful for readibility later
+    stabb,
+    transfer_year = first_year, #will lead up later
+    revolutionary = revolutionaryleader,
+    #civil_war - how many years until civil war, -1 = none in 10 years, -2 = already in civil war
+    #deaths - how many deaths in new civil wars in the following 10 years
+    #forced_out - no if outgoing exited by natural death, disconnected assassination, voluntary resignation, or term ending
+    #exit - the specifics of previous
+    #exitcode - the more specifics of previous
+    #fate - what happened to the outgoign leader afterward
+    #num.exit
+    #num.exitcode
+    #num.fate
+    #family_ties - did they incoming ties to a previous leader? 0 none, 1 to outgoing, 2 not to outgoing
+  )
+  
 
 ###successions (beyond is claudecode for now)
 # successions <- colgan |>
@@ -283,9 +338,9 @@ war_years <- COW |>            #for each country and year, was there a civil war
 #   left_join(war_check, by = "successor_id")
 # 
 # # one row per war, with unknown deaths (COW uses negative codes) set to NA
-# war_deaths <- COW |>
-#   distinct(WarNum, deaths) |>
-#   mutate(deaths = if_else(deaths < 0, NA, deaths))
+war_deaths <- COW |>
+  distinct(WarNum, deaths) |>
+  mutate(deaths = if_else(deaths < 0, NA, deaths))
 # 
 # # one row per country-year-war
 # war_ids <- war_years |>
