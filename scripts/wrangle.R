@@ -8,7 +8,20 @@ archigos_raw <- read_tsv("data/raw/archigos/archigos_rough")
 cow_raw <- read.csv("data/raw/COW/INTRA-STATE WARS v5.1 CSV.csv")
 state_system_raw <- read.csv("data/raw/COW/States2024/statelist2024.csv")
 
-#chiang kai-shek getting exiled caused me so much suffering that i dont even want to bother with split germany
+################################################################################
+#                                                                              #
+#                        AI DISCLOSURE NOTICE:                                 #
+#                                                                              #
+#    Some of the following code was written with assistance from Claude.       #
+#    Nothing was directly copied, but early on in the project I relied         #
+#    heavily on its explanations of syntax and the particulars of R in         #
+#    implementing my own logic while I relearned R. The point where I          #
+#    stopped using Claude's advice is marked as well. I used Sonnet 5.5        #
+#    and can send the specific prompts relevant to a section on request.       #
+#    A link to the full conversation would not be useful since it is very      #
+#    long and only partially relevant, but I could provide one if requested.   #
+#                                                                              #
+################################################################################
 
 ### state system
 state_system <- state_system_raw |>      
@@ -19,12 +32,17 @@ state_system <- state_system_raw |>
   slice_head() |> #drop duplicate states
   ungroup() |> 
   mutate(
-    stabb = replace_when(stabb, stabb == "YAR" ~ "YEM"),
+    stabb = replace_when(stabb, 
+                         stabb == "YAR" ~ "YEM",
+                         stabb == "GFR" ~ "GMY",
+                         ),
     statenme = replace_when(statenme,
                             stabb == "TAW" ~ "Republic of China",
                             stabb == "CHN" ~ "People's Republic of China",
                             stabb == "YEM" ~ "Yemen, North or United",
                             stabb == "YPR" ~ "Yemen, South",
+                            stabb == "GMY" ~ "Germany, West or United",
+                            stabb == "GDR" ~ "Germany, East",
     ),
   )
 
@@ -96,6 +114,14 @@ colgan <- colgan_raw |> #process colgan's data into a list of everyone who was r
   #ethiopia changes
   mutate(ccode = replace_when(ccode, ccode == 529 ~ 530)) |> #i have no idea why colgans data had it as 529 for a decade
   
+  #germany
+  mutate(
+    code = replace_when(code,
+                        code == "GFR" ~ "GMY"),    #I wonder why archigos doesn't just use GER.
+    ccode = replace_when(ccode,
+                         code == "GMY" ~ 255)
+  ) |>
+  
   #bangladesh changes
   mutate(first_year = (if_else(leader == "Ziaur Rahman", 1975, first_year))) |> 
   
@@ -120,7 +146,7 @@ colgan <- colgan_raw |> #process colgan's data into a list of everyone who was r
   ) |> 
   
 
-  #extra leaders
+  #extra leaders  - AI DISCLOSURE NOTICE: Claude formatted this section originally
   bind_rows(
     tribble(
       ~leader,     ~ccname,     ~code, ~obsid,     ~transfer_year, ~first_year, ~revolutionaryleader, ~ccode,
@@ -181,7 +207,7 @@ archigos <- archigos_raw |> #process archigos into the extra traits we want from
          # obsid = if_else(idacr == "YEM", str_replace(obsid, "YEM", "YAR"), obsid), #apply yemen fix on this side
          ) |> 
   
-  #entire code block just to exile chiang bc im not very good at r
+  #entire code block just to exile chiang bc im not very good at r  --- addendum from way later: this could've been like two lines.
   mutate(
     is_cks = (leader == "Chiang Kai-shek"),
     obsid = if_else(is_cks, "TAW-1928", obsid),
@@ -199,7 +225,7 @@ archigos <- archigos_raw |> #process archigos into the extra traits we want from
   ) |> select(!idacr) |>  distinct() |> 
   
 
-#identify which of the multiple this year is in the colgan data set and drop the rest
+#identify which of the multiple this year is in the colgan data set and drop the rest    AI DISCLOSURE NOTICE: Claude wrote the first draft of this section
   left_join(colgan |> select(obsid, colgan_leader = leader), by = "obsid", relationship = "many-to-many") |>
   mutate(name_match = leader == colgan_leader) |>
   group_by(obsid) |>
@@ -217,8 +243,6 @@ archigos <- archigos_raw |> #process archigos into the extra traits we want from
 message(setdiff(unique(colgan$ccode), state_system$ccode))    #test for missing country ccodes
 message(setdiff(unique(colgan$stabb), state_system$stabb))  #test for missing country stabbs
 
-# state_system <- state_system |> semi_join(colgan, by = "ccode")
-
 ###COW civil wars
 COW <- cow_raw |> 
   select(WarNum, ccode = CcodeA, WarName, StartYr1, EndYr1, StartYr2, EndYr2, StartYr3, EndYr3, StartYr4, EndYr4, deaths = TotalBDeaths, outcome = Outcome) |> 
@@ -226,8 +250,8 @@ COW <- cow_raw |>
   mutate(stabb = tostabb(ccode))
   
 
-##war grids
-war_years <- COW |>            #for each country and year, was there a civil war, and which civil war(s) was it? also commenting is going to get worse bc im running out of time
+##war years   AI DISCLOSURE NOTICE: claude guided me pretty heavily in how to write this section
+war_years <- COW |>            #for each country and year, was there a civil war, and which civil war(s) was it?
   select(WarNum, stabb, StartYr1:EndYr4) |>
   pivot_longer(
     -c(WarNum, stabb),
@@ -250,27 +274,15 @@ war_years <- COW |>            #for each country and year, was there a civil war
     fill  = list(civil_war = 0L)
   )
 
-################################################################################
-#                                                                              #
-#                        AI DISCLOSURE NOTICE:                                 #
-#                                                                              #
-#    The above code was written with assistance from Claude because I          #
-#    was still relearning R. Nothing was directly copied, but I relied         #
-#    heavily on its explanations of syntax and the particulars of R in         #
-#    implementing my own logic. I do not believe any of the advice would       #
-#    be direct enough to require citation if I had gotten it from a            #
-#    human, which is why it is not mentioned in the bibliography of            #
-#    either paper. No information that made it to the final papers ori-        #
-#    ginated from Claude. It merely helped me process it. This is also         #
-#    why a lot of the above code follows inconsistent formatting and           #
-#    inelegant structures. At this point in the project, I feel I have         #
-#    relearned enough to go forward using only the documentation and           #
-#    perhaps occasional Claude advice, so the following code will be           #
-#    fully my own. That said, due to time constraints, I am not going to       #
-#    rewrite the above code since it already does what I want it to and        #
-#    was written by me (under AI advisement) anyway.                           #
-#                                                                              #
-################################################################################
+#############################################
+#                                           # 
+#           AI DISCLOSURE CUTOFF            #
+#        NO MORE RELEVANT AI USAGE          #
+#          PAST THIS LINE                   #
+#         EXCEPT FOR REVIEW AND             #
+#             MINOR QUESTIONS               #
+#                                           #
+#############################################
 
 ###successions
 successions <- colgan |> 

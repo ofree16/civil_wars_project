@@ -2,7 +2,7 @@ library(tidyverse)
 library(haven)
 
 
-### fties function
+### fties function      AI DISCLOSURE NOTICE: claude wrote the first draft of this function, though I changed it a lot before implementation
 convert_ties <- function(data){
   lead_lookup <- data |>              #get all the obsids for a leader
     group_by(leadid) |> 
@@ -32,6 +32,7 @@ toccode <- function(abb) {
   case_when(
     str_detect(abb, "YEM|YAR") ~ 678,
     str_detect("ZAR") ~ 490,
+    str_detect("GMY|GFR") ~ 255,
     .default = state_system$ccode[match(abb, state_system$stabb)]
     )
 }
