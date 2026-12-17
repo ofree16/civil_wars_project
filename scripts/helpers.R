@@ -44,3 +44,29 @@ tocname <- function(country) {
     state_system$statenme[match(country, state_system$stabb)]   #if given stabb
   )
 }
+
+#civil wars
+next_war <- function(country, year = NULL){
+  if(is.null(year)) {
+    year = as.integer(str_extract(country, "\\d+"))
+    country = str_extract(country, "[A-z]+")
+  }
+  
+  has_war <- function(year) str_c(country, "-", year) %in% (filter(war_years, civil_war == 1))$obsid
+  
+  case_when(
+    has_war(year - 1) ~ -2,         #already a war
+    has_war(year)|
+      has_war(year + 1) ~ 1,        #war within a year
+    has_war(year + 2)|
+      has_war(year + 3)|
+      has_war(year + 4)|
+      has_war(year + 5)|
+      has_war(year + 6)|
+      has_war(year + 7)|
+      has_war(year + 8)|
+      has_war(year + 9)|
+      has_war(year + 10) ~ 10,      #war within 10 years
+    .default = -1                   #no war within 10 years
+  )
+}

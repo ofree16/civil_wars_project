@@ -272,6 +272,9 @@ war_years <- COW |>            #for each country and year, was there a civil war
     stabb = unique(state_system$stabb),
     year  = 1940:2014,
     fill  = list(civil_war = 0L)
+  ) |> 
+  mutate(
+    obsid = str_c(stabb, "-", year)
   )
 
 #############################################
@@ -294,7 +297,8 @@ successions <- colgan |>
     stabb,
     transfer_year = first_year, #will lead up later
     revolutionary = revolutionaryleader,
-    #civil_war - how many years until civil war, -1 = none in 10 years, -2 = already in civil war
+    #num.civil_war - how many years until civil war, -1 = none in 10 years, -2 = already in civil war
+    #civil war - readable that
     #deaths - how many deaths in new civil wars in the following 10 years
     #forced_out - no if outgoing exited by natural death, disconnected assassination, voluntary resignation, or term ending
     #exit - the specifics of previous
@@ -314,6 +318,19 @@ successions <- colgan |>
     cname = tocname(stabb),
     first_year_temp = transfer_year,   #in case we need it during this process
     transfer_year = lead(transfer_year),
+  ) |> 
+  
+  #civil war handling
+  
+  mutate(
+    num.civil_war = next_war(succid),
+    civil_war = case_when(
+      num.civil_war == -2 ~ "Already at war",
+      num.civil_war == -1 ~ "No civil war within 10 years",
+      num.civil_war == 1 ~ "Civil war within 1 year",
+      num.civil_war == 10 ~ "Civil war within 10 years",
+      .default = "Coding Error"
+    )
   )
   
 
