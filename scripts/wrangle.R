@@ -13,7 +13,7 @@ state_system_raw <- read.csv("data/raw/COW/States2024/statelist2024.csv")
 #                        AI DISCLOSURE NOTICE:                                 #
 #                                                                              #
 #    Some of the following code was written with assistance from Claude.       #
-#    Nothing was directly copied, but early on in the project I relied         #
+#    Nothing was blindly copied, but early on in the project I relied          #
 #    heavily on its explanations of syntax and the particulars of R in         #
 #    implementing my own logic while I relearned R. The point where I          #
 #    stopped using Claude's advice is marked as well. I used Sonnet 5.5        #
