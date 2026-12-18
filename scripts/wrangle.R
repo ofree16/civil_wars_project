@@ -124,6 +124,7 @@ colgan <- colgan_raw |> #process colgan's data into a list of everyone who was r
   
   #bangladesh changes
   mutate(first_year = (if_else(leader == "Ziaur Rahman", 1975, first_year))) |> 
+  filter(leader != "Sayem") |>  #facilitates previous
   
   #russia/ussr changes
   mutate(code = if_else(code == "USR", "RUS", code)) |> 
@@ -297,19 +298,19 @@ successions <- colgan |>
     stabb,
     transfer_year = first_year, #will lead up later *
     revolutionary = revolutionaryleader,
-    #num.civil_war - how many years until civil war, -1 = none in 10 years, -2 = already in civil war *
-    #civil war - readable that *
+    #civil war - readable civil wars *
     #deaths - how many deaths in new civil wars in the following 10 years *
+    #entry - how the NEXT leader entered *
     #forced_out - no if outgoing exited by natural death, disconnected assassination, voluntary resignation, or term ending
-    #exit - the specifics of previous
-    #exitcode - the more specifics of previous
-    #fate - what happened to the outgoign leader afterward
-    #num.exit
-    #num.exitcode
-    #num.fate
-    #family_ties - did they incoming ties to a previous leader? 0 none, 1 to outgoing, 2 not to outgoing
-    # predecessor, #this and following will be dropped in the final version but are needed for now
-    # successor,
+    #exit - the specifics of previous (consolidated)
+    #fate - what happened to the outgoign leader afterward *
+    #family_ties - did they incoming ties to a previous leader? 0 none, 1 to outgoing, 2 not to outgoing for num
+    #num.civil_war - how many years until civil war, -1 = none in 10 years, -2 = already in civil war *
+    #num.entry *
+    #num.exit *
+    #num.exitcode *
+    #num.fate *
+    #num.family_ties
   ) |> 
   
   #add the rest of what we can get without joining data
@@ -336,7 +337,6 @@ successions <- colgan |>
     first_year_temp = transfer_year,   #in case we need it during this process
     transfer_year = lead(transfer_year),
   ) |> 
-  ungroup() |> 
   
   #civil war handling
   
@@ -354,83 +354,40 @@ successions <- colgan |>
   ) |> 
   
   # archigos info
-  left_join(archigos, by = join_by(succid == obsid))
+  left_join(archigos, by = join_by(succid == obsid), relationship = "many-to-many") |> #many to many suppresses warning that following correction fixes 
+  group_by(succid) |> 
+  slice_tail() |>  #remove extraneous leaders to follow prev rule that last leader in year gets year
+
+  #fix succession entry type
+  group_by(stabb) |> 
+  mutate(
+    entry = lead(entry),
+    num.entry = lead(num.entry)
+  ) |> 
+    
+    #add forced out
+  mutate(
+    forced_out = if_else(
+      !(num.exit %in% c(1.0, 2.0, 2.1) | num.exitcode == 11),
+      TRUE,
+      FALSE
+    )
+  ) |> 
   
+  #consolidate exit & exitcode
+  mutate(
+    exit = replace_when(
+      exit,
+      forced_out ~ exitcode,
+      num.exitcode == 11 ~ exitcode,
+    ),
+    num.exit = replace_when(
+      num.exit,
+      num.exitcode == 11 ~ 2.2 #make this exit regular
+    )
+  )
 
 #"CAN-1968" %in% archigos$fties[[match("CAN-2015", archigos$obsid)]]
 
-###successions (beyond is claudecode for now)
-# successions <- colgan |>
-#   filter(!is.na(as_successor)) |>
-#   transmute(
-#     as_revolutionary        = as_successor,
-#     successor_id            = obsid,
-#     successor               = leader,
-#     successor_revolutionary = revolutionaryleader != 0,
-#     stabb,
-#     transfer_year
-#   ) |>
-#   left_join(
-#     colgan |> select(obsid, revolutionary = leader),
-#     by = c("as_revolutionary" = "obsid")
-#   ) |>
-#   left_join(
-#     archigos |> select(obsid, exit, num.exit, exitcode, num.exitcode, posttenurefate, num.posttenurefate),
-#     by = c("as_revolutionary" = "obsid")
-#   ) |>
-#   left_join(
-#     archigos |> select(obsid, entry,num.entry),
-#     by = c("successor_id" = "obsid")
-#   )
-# 
-# war_years_only <- war_years |>
-#   filter(civil_war == 1) |>
-#   select(stabb, year)
-# 
-# war_check <- successions |>
-#   select(successor_id, stabb, transfer_year) |>
-#   left_join(war_years_only, by = "stabb", relationship = "many-to-many") |>
-#   mutate(in_window = year >= transfer_year & year <= transfer_year + 10) |>
-#   group_by(successor_id) |>
-#   summarize(
-#     next_war   = if (any(in_window, na.rm = TRUE)) min(year[in_window], na.rm = TRUE) - first(transfer_year) else -1,
-#     war_before = any(year == transfer_year - 1, na.rm = TRUE),
-#     .groups = "drop"
-#   )
-# 
-# successions <- successions |>
-#   left_join(war_check, by = "successor_id")
-# 
-# # # one row per war, with unknown deaths (COW uses negative codes) set to NA
-# war_deaths <- COW |>
-#   distinct(WarNum, deaths) |>
-#   mutate(deaths = if_else(deaths < 0, NA, deaths))
-# # 
-# # # one row per country-year-war
-# # war_ids <- war_years |>
-# #   filter(civil_war == 1) |>
-#   select(stabb, year, WarNum) |>
-#   unnest(WarNum)
-# 
-# death_totals <- successions |>
-#   select(successor_id, stabb, transfer_year) |>
-#   inner_join(war_ids, by = "stabb", relationship = "many-to-many") |>
-#   filter(year >= transfer_year, year <= transfer_year + 10) |>
-#   distinct(successor_id, WarNum) |>               # count each war once per succession
-#   left_join(war_deaths, by = "WarNum") |>
-#   group_by(successor_id) |>
-#   summarize(
-#     war_deaths = sum(deaths, na.rm = TRUE),
-#     n_wars     = n(),
-#     .groups = "drop"
-#   )
-# 
-# successions <- successions |>
-#   left_join(death_totals, by = "successor_id") |>
-#   mutate(
-#     war_deaths = replace_na(war_deaths, 0),
-#     n_wars     = replace_na(n_wars, 0)
-#   )
-# 
 # write_rds(successions, "data/clean/successions.rds")
 # write_csv(successions, "data/clean/successions.csv")
