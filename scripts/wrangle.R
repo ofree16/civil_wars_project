@@ -296,46 +296,51 @@ successions <- colgan |>
     #incoming *
     #cname - will be useful for readibility later *
     stabb,
-    transfer_year = first_year, #will lead up later *
+    first_year, #will be transfer year later*
     revolutionary = revolutionaryleader,
     #civil war - readable civil wars *
     #deaths - how many deaths in new civil wars in the following 10 years *
     #entry - how the NEXT leader entered *
-    #forced_out - no if outgoing exited by natural death, disconnected assassination, voluntary resignation, or term ending
-    #exit - the specifics of previous (consolidated)
+    #forced_out - no if outgoing exited by natural death, disconnected assassination, voluntary resignation, or term ending *
+    #exit - the specifics of previous (consolidated) *
     #fate - what happened to the outgoign leader afterward *
-    #family_ties - did they incoming ties to a previous leader? 0 none, 1 to outgoing, 2 not to outgoing for num
+    #family_ties - did they incoming ties to a previous leader? 0 none, 1 to outgoing, 2 not to outgoing for num *
     #num.civil_war - how many years until civil war, -1 = none in 10 years, -2 = already in civil war *
     #num.entry *
     #num.exit *
     #num.exitcode *
     #num.fate *
-    #num.family_ties
+    #num.family_ties *
   ) |> 
   
   #add the rest of what we can get without joining data
   group_by(stabb) |> 
-  arrange(transfer_year, .by_group = TRUE) |> 
+  arrange(first_year, .by_group = TRUE) |> 
   mutate(
     incoming = lead(outgoing),
     cname = tocname(stabb),
+    transfer_year = lead(first_year)
   ) |> 
   
   #handle self successions instances
   mutate(
-    cut_counter = cumsum(outgoing != incoming) #increases for each row not getting cut
+    cut_counter = cumsum(outgoing != incoming), #increases for each row not getting cut
+    prev_cut = lag(outgoing) == lag(incoming),
   ) |> 
   group_by(cut_counter, .add = TRUE) |> 
   mutate(
-    transfer_year = first(transfer_year)
+    second_id = nth(succid, 2)
   ) |> 
   filter(outgoing != incoming) |> 
   
-  #fix transfer_year
+  #record predecessor id and also correct id for self succession
   group_by(stabb) |> 
   mutate(
-    first_year_temp = transfer_year,   #in case we need it during this process
-    transfer_year = lead(transfer_year),
+    predecessor = lag(succid),
+    succid = replace_when(
+      succid,
+      prev_cut ~ lag(second_id)
+    )
   ) |> 
   
   #civil war handling
@@ -361,8 +366,8 @@ successions <- colgan |>
   #fix succession entry type
   group_by(stabb) |> 
   mutate(
-    entry = lead(entry),
-    num.entry = lead(num.entry)
+    entry = lag(entry),
+    num.entry = lag(num.entry)
   ) |> 
     
     #add forced out
@@ -385,9 +390,51 @@ successions <- colgan |>
       num.exit,
       num.exitcode == 11 ~ 2.2 #make this exit regular
     )
+  ) |> 
+  
+  #family ties
+  rowwise() |> 
+  mutate(
+    num.family_ties = case_when(
+      is.na(predecessor) ~ 0,
+      length(fties) == 0 ~ 0,
+      any(fties == predecessor) ~ 1,
+      any(fties < succid) ~ 2,
+      .default = 0
+    ),
+    family_ties = case_when(
+      num.family_ties == 1 ~ "Incoming is related to outgoing",
+      num.family_ties == 2 ~ "Incoming is related to a past leader",
+      .default = "Incoming is not related to any past leaders"
+    )
+  ) |> 
+  
+#select successions for output
+  
+  filter(!is.na(incoming)) |> 
+  select(
+    succid,
+    outgoing,
+    incoming,
+    cname,
+    transfer_year,
+    revolutionary,
+    civil_war,
+    deaths,
+    entry,
+    forced_out,
+    exit,
+    fate = posttenurefate,
+    prevtimesinoffice,
+    family_ties,
+    stabb,
+    num.civil_war,
+    num.entry,
+    num.exit,
+    num.exitcode,
+    num.fate = num.posttenurefate,
+    num.family_ties
   )
 
-#"CAN-1968" %in% archigos$fties[[match("CAN-2015", archigos$obsid)]]
-
-# write_rds(successions, "data/clean/successions.rds")
-# write_csv(successions, "data/clean/successions.csv")
+write_rds(successions, "data/clean/successions.rds")
+write_csv(successions, "data/clean/successions.csv")
