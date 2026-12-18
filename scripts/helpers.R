@@ -83,39 +83,61 @@ next_war <- function(country, year = NULL, deaths = FALSE){
 #clean data
 
 clean_data <- function(data) {
-  data |> 
-    ungroup() |> 
+  
+  if(!"peaceful" %in% names(data)) data$peaceful <- FALSE
+  
+  data <- ungroup(data) |> 
   mutate(
     Transition = str_c(cname, ", ", transfer_year),
     Revolutionary = case_when(
-      revolutionary == 0 ~ "Yes",
-      revolutionary == 1 ~ "No",
+      revolutionary == 0 ~ "No",
+      revolutionary == 1 ~ "Yes",
       .default = "error"
     ),
     Forced_Out = case_when(
       forced_out ~ "Yes",
       .default = "No"
     ),
-    Procedure = replace_when(
+    Replacement_Selection_Procedure = replace_when(
       entry,
       is.na(entry) ~ "Unknown"
     ),
     Exit_Reason = replace_when(
       exit,
       exit == "Regular" ~ "Term ended normally"
-    )
+    ),
   ) |> 
     select(
            Transition,
            Outgoing_Leader = outgoing,
            Incoming_Leader = incoming,
            Revolutionary,
-           Procedure,
-           Next_Civil_war = civil_war,
+           Replacement_Selection_Procedure,
+           Next_Civil_War = civil_war,
            Deaths = deaths,
            Forced_Out,
            Exit_Reason,
            Fate_of_Outgoing_Leader = fate,
            #fties and prevtimesinoffice omitted due to coding issues.
+           peaceful
            )
+  
+  if(data$peaceful[1]) select(data, !c(Forced_Out, peaceful))
+  else select(data, !peaceful)
+}
+
+#make good looking table
+
+print_clean <- function(data, header = "Selected Successions"){
+  data |>
+    clean_data() |> 
+    slice_sample(n = 8) |> 
+    gt() |> 
+    cols_label_with(fn = \(x) str_replace_all(x, "_", " ")) |> 
+    tab_header(
+      title = header,
+      subtitle = str_c("Random sample from ", nrow(data), " cases.") 
+    ) |> 
+    fmt_number(columns = Deaths, decimals = 0) |> 
+    opt_stylize(color = "gray")
 }

@@ -1,4 +1,5 @@
 library(tidyverse)
+library(gt)
 
 successions <- read_rds("data/clean/successions.rds")
 
@@ -11,12 +12,23 @@ source("scripts/helpers.R")
 #choices made in this draft despite the total rewrite.                         #
 ################################################################################
 
+#### clean data & basic coding ####
+
+rev_successions <- filter(successions, revolutionary == 1)
+non_rev_successions <- filter(successions, revolutionary == 0)
+peaceful_successions <- filter(successions, civil_war != -2 & !forced_out) |> 
+  mutate(peaceful = TRUE)
+rev_peaceful_successions <- filter(peaceful_successions, revolutionary == 1)
+non_rev_peaceful_successions <- filter(peaceful_successions, revolutionary == 0)
 
 
+print_clean(successions, "All Successions")
 
+print_clean(peaceful_successions, "Successions without Prior Civil War or Forced Departure")
 
+print_clean(rev_successions, "Revolutionary Successions")
 
-
+print_clean(rev_peaceful_successions, "Revolutionary Successions without Prior Civil War or Forced Departure")
 
 
 
