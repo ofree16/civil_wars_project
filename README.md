@@ -15,4 +15,4 @@ Beissinger, Mark R. The Revolutionary City: Urbanization and the Global Transfor
 
 Michael Coppedge et al. “V-Dem Dataset V16.” Varieties of Democracy (V-Dem) Project, 2026. https://doi.org/10.23696/VDEMDS26.
 
-AI DISCLOSURE STATEMENT: I used Anthropic’s Claude (Sonnet 5.5) to help me with R syntax and troubleshooting in some parts of wrangle.R, helpers.R, and analysis.R. The specific contributions are described within the files.
+AI DISCLOSURE STATEMENT: I used Anthropic’s Claude (Sonnet 5.5) to help me with R syntax and troubleshooting in some parts of wrangle.R, helpers.R, and analysis.R. The specific contributions are described within the files, all three of which are in the scripts folder.
