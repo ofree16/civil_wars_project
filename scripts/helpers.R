@@ -79,3 +79,43 @@ next_war <- function(country, year = NULL, deaths = FALSE){
     sum(COW$deaths[match(wars, COW$WarNum)], na.rm = TRUE)
   }
 }
+
+#clean data
+
+clean_data <- function(data) {
+  data |> 
+    ungroup() |> 
+  mutate(
+    Transition = str_c(cname, ", ", transfer_year),
+    Revolutionary = case_when(
+      revolutionary == 0 ~ "Yes",
+      revolutionary == 1 ~ "No",
+      .default = "error"
+    ),
+    Forced_Out = case_when(
+      forced_out ~ "Yes",
+      .default = "No"
+    ),
+    Procedure = replace_when(
+      entry,
+      is.na(entry) ~ "Unknown"
+    ),
+    Exit_Reason = replace_when(
+      exit,
+      exit == "Regular" ~ "Term ended normally"
+    )
+  ) |> 
+    select(
+           Transition,
+           Outgoing_Leader = outgoing,
+           Incoming_Leader = incoming,
+           Revolutionary,
+           Procedure,
+           Next_Civil_war = civil_war,
+           Deaths = deaths,
+           Forced_Out,
+           Exit_Reason,
+           Fate_of_Outgoing_Leader = fate,
+           #fties and prevtimesinoffice omitted due to coding issues.
+           )
+}
