@@ -1,4 +1,5 @@
 DATA SOURCES:
+
 Revolutionary leaders:
 Colgan, Jeff. “Measuring Revolution.” Conflict Management and Peace Science 29, no. 4 (2012): 444–67. https://doi.org/10.1177/0738894212449093.
 
