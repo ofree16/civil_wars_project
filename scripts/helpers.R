@@ -2,8 +2,8 @@ library(tidyverse)
 library(haven)
 
 
-### fties function      AI DISCLOSURE NOTICE: claude wrote the first draft of this function, though I changed it a lot before implementation
-convert_ties <- function(data){
+### fties function      AI DISCLOSURE NOTICE: this function was mostly written by claude, though I now fully understand it and could rewrite it myself from scratch if needed.
+convert_ties <- function(data){ #data being ported in from archigos. idk what to call it
   lead_lookup <- data |>              #get all the obsids for a leader
     group_by(leadid) |> 
     summarize(tie_obsids = list(unique(obsid)), .groups = "drop")

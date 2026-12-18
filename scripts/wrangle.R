@@ -169,14 +169,14 @@ colgan <- colgan_raw |> #process colgan's data into a list of everyone who was r
       is.na(lead(leader)) ~ "last",
       .default = lead(obsid)
       ),
-    # predecessor = case_when(
-    #   is.na(lag(leader)) ~ "first",
-    #   .default = lag(obsid)
-    # )
+    predecessor = case_when(
+      is.na(lag(leader)) ~ "first",
+      .default = lag(obsid)
+    )
 
   ) |>
   ungroup() |>
-  select(leader, obsid, successor, stabb = code, revolutionaryleader, first_year)
+  select(leader, obsid, successor, predecessor, stabb = code, revolutionaryleader, first_year)
 
 
 
@@ -289,17 +289,17 @@ war_years <- COW |>            #for each country and year, was there a civil war
 #### successions ####
 
 successions <- colgan |> 
-  select(
+  select(# commented are determined elsewhere. * = i finished it
     succid = obsid, #succession id format: STABB-(first year of outgoing rule) - example: YEM-1956
     outgoing = leader,
-    #incoming
-    #cname - will be useful for readibility later
+    #incoming *
+    #cname - will be useful for readibility later *
     stabb,
-    transfer_year = first_year, #will lead up later
+    transfer_year = first_year, #will lead up later *
     revolutionary = revolutionaryleader,
-    #num.civil_war - how many years until civil war, -1 = none in 10 years, -2 = already in civil war
-    #civil war - readable that
-    #deaths - how many deaths in new civil wars in the following 10 years
+    #num.civil_war - how many years until civil war, -1 = none in 10 years, -2 = already in civil war *
+    #civil war - readable that *
+    #deaths - how many deaths in new civil wars in the following 10 years *
     #forced_out - no if outgoing exited by natural death, disconnected assassination, voluntary resignation, or term ending
     #exit - the specifics of previous
     #exitcode - the more specifics of previous
@@ -308,6 +308,8 @@ successions <- colgan |>
     #num.exitcode
     #num.fate
     #family_ties - did they incoming ties to a previous leader? 0 none, 1 to outgoing, 2 not to outgoing
+    # predecessor, #this and following will be dropped in the final version but are needed for now
+    # successor,
   ) |> 
   
   #add the rest of what we can get without joining data
@@ -316,6 +318,21 @@ successions <- colgan |>
   mutate(
     incoming = lead(outgoing),
     cname = tocname(stabb),
+  ) |> 
+  
+  #handle self successions instances
+  mutate(
+    cut_counter = cumsum(outgoing != incoming) #increases for each row not getting cut
+  ) |> 
+  group_by(cut_counter, .add = TRUE) |> 
+  mutate(
+    transfer_year = first(transfer_year)
+  ) |> 
+  filter(outgoing != incoming) |> 
+  
+  #fix transfer_year
+  group_by(stabb) |> 
+  mutate(
     first_year_temp = transfer_year,   #in case we need it during this process
     transfer_year = lead(transfer_year),
   ) |> 
@@ -334,8 +351,13 @@ successions <- colgan |>
       .default = "Coding Error"
     ),
     deaths = next_war(succid, deaths = TRUE)     #NOTE: by coincidence, when filtering for revolutionary cases w/out ongoing civil war, there is no overlap in death windows. however, given a different input, death sums could duplicate.
-  )
+  ) |> 
   
+  # archigos info
+  left_join(archigos, by = join_by(succid == obsid))
+  
+
+#"CAN-1968" %in% archigos$fties[[match("CAN-2015", archigos$obsid)]]
 
 ###successions (beyond is claudecode for now)
 # successions <- colgan |>
