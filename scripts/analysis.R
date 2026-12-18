@@ -7,20 +7,23 @@ source("scripts/helpers.R")
 
 ################################################################################
 #AI DISCLOSURE STATEMENT:                                                      #
-#This was all handwritten, but a previous draft heavily utilized AI assistance.#
-#That draft differs drastically in both content and form, but did inform some  #
+#This was all handwritten, but a previous draft heavily utilized AI writing.   #
+#That draft differed drastically in both content and form, but did inform some #
 #choices made in this draft despite the total rewrite.                         #
 ################################################################################
 
 #### clean data & basic coding ####
 
-rev_successions <- filter(successions, revolutionary == 1)
+rev_successions <- filter(successions, revolutionary == 1) |> ungroup()
 non_rev_successions <- filter(successions, revolutionary == 0)
-peaceful_successions <- filter(successions, civil_war != -2 & !forced_out) |> 
+peaceful_successions <- filter(successions, num.civil_war != -2 & !forced_out) |> 
   mutate(peaceful = TRUE)
 rev_peaceful_successions <- filter(peaceful_successions, revolutionary == 1)
 non_rev_peaceful_successions <- filter(peaceful_successions, revolutionary == 0)
 
+irr_peaceful_successions <- filter(peaceful_successions, entry == "Irregular")
+irr_rev_peaceful_successions <- filter(rev_peaceful_successions, entry == "Irregular")
+irr_non_rev_peaceful_successions <- filter(non_rev_peaceful_successions, entry == "Irregular")
 
 print_clean(successions, "All Successions")
 
@@ -30,8 +33,43 @@ print_clean(rev_successions, "Revolutionary Successions")
 
 print_clean(rev_peaceful_successions, "Revolutionary Successions without Prior Civil War or Forced Departure")
 
+filter(rev_peaceful_successions, entry == "Irregular")
 
+peaceful_succession_ratios <- peaceful_successions |>
+  group_by(civil_war) |> 
+  count(civil_war) |>
+  ungroup() |> 
+  mutate(pct = 100 * n / sum(n))
 
+rev_peaceful_succession_ratios <- rev_peaceful_successions |>
+  group_by(civil_war) |> 
+  count(civil_war) |>
+  ungroup() |> 
+  mutate(pct = 100 * n / sum(n))
+
+non_rev_peaceful_succession_ratios <- non_rev_peaceful_successions |>
+  group_by(civil_war) |> 
+  count(civil_war) |>
+  ungroup() |> 
+  mutate(pct = 100 * n / sum(n))
+
+irr_peaceful_succession_ratios <- irr_peaceful_successions |>
+  group_by(civil_war) |> 
+  count(civil_war) |>
+  ungroup() |> 
+  mutate(pct = 100 * n / sum(n))
+
+irr_rev_peaceful_succession_ratios <- irr_rev_peaceful_successions |>
+  group_by(civil_war) |> 
+  count(civil_war) |>
+  ungroup() |> 
+  mutate(pct = 100 * n / sum(n))
+
+irr_non_rev_peaceful_succession_ratios <- irr_non_rev_peaceful_successions |>
+  group_by(civil_war) |> 
+  count(civil_war) |>
+  ungroup() |> 
+  mutate(pct = 100 * n / sum(n))
 
 ################################################################################
 #OLD DRAFT BELOW: a lot of emergency claude code from when I was putting
